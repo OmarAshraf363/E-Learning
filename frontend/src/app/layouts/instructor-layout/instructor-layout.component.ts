@@ -1,26 +1,27 @@
-import { Component, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { AuthService } from '../../core/auth/auth.service';
-import { UserMenuComponent } from '../shared/user-menu.component';
+import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { SideNavItem, SidebarShellComponent } from '../shared/sidebar-shell.component';
 
 /**
- * Instructor area layout (legacy _InstructorLayout).
+ * Instructor area layout: brand-deep side bar.
  * The legacy Grades / Reports / Settings links pointed to actions that never existed,
  * so they are not shown (listed in the backlog).
  */
 @Component({
   selector: 'app-instructor-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, UserMenuComponent],
-  templateUrl: './instructor-layout.component.html',
+  imports: [RouterOutlet, SidebarShellComponent],
+  template: `
+    <app-sidebar-shell area="Instructor" home="/instructor" [nav]="nav" contentClass="layout-instructor">
+      <router-outlet />
+    </app-sidebar-shell>
+  `,
 })
 export class InstructorLayoutComponent {
-  readonly auth = inject(AuthService);
-
-  readonly nav = [
-    { label: 'Dashboard', icon: 'fas fa-tachometer-alt', link: '/instructor' },
-    { label: 'Manage Exams', icon: 'fas fa-file-alt', link: '/instructor/exams' },
-    { label: 'Courses', icon: 'fas fa-book', link: '/instructor/courses' },
-    { label: 'Assignments', icon: 'fas fa-tasks', link: '/instructor/assignments' },
-    { label: 'Students', icon: 'fas fa-users', link: '/instructor/students' },
+  readonly nav: SideNavItem[] = [
+    { label: 'Dashboard', icon: 'fa-solid fa-gauge', link: '/instructor', exact: true },
+    { label: 'My courses', icon: 'fa-solid fa-book', link: '/instructor/courses' },
+    { label: 'Exams', icon: 'fa-solid fa-file-pen', link: '/instructor/exams' },
+    { label: 'Assignments', icon: 'fa-solid fa-list-check', link: '/instructor/assignments' },
+    { label: 'Students', icon: 'fa-solid fa-users', link: '/instructor/students' },
   ];
 }

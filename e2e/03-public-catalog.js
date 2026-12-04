@@ -37,7 +37,7 @@ const base = process.env.BASE_URL || 'http://localhost:4200';
   step('category tab switched: ' + tabName.trim());
 
   // navbar categories menu + search
-  await p.hover('text=Categories | Tracks');
+  await p.hover('header a:has-text("Categories")');
   await p.waitForSelector('.dropdown-submenu >> visible=true');
   step('navbar categories menu');
   await p.fill('header input[type=search]', 'digital');

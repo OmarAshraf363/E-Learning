@@ -1,0 +1,145 @@
+// Base elements: type scale, links, focus ring, selection. Logical properties keep RTL working.
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--bf-font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--bf-ink);
+  background: var(--bf-surface);
+  -webkit-font-smoothing: antialiased;
+}
+
+:lang(ar) body,
+[dir='rtl'] body {
+  font-family: var(--bf-font-arabic);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--bf-ink);
+  font-weight: 600;
+  margin-top: 0;
+}
+
+// The scale: title-1 32/38, title-2 24/30, title-3 18/24.
+h1,
+.bf-title-1 {
+  font-size: 32px;
+  line-height: 38px;
+  letter-spacing: -0.015em;
+}
+
+h2,
+.bf-title-2 {
+  font-size: 24px;
+  line-height: 30px;
+}
+
+h3,
+h4,
+.bf-title-3 {
+  font-size: 18px;
+  line-height: 24px;
+}
+
+h5,
+h6 {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.bf-display {
+  font-size: 44px;
+  line-height: 48px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+small,
+.small {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.bf-caption {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.bf-muted {
+  color: var(--bf-ink-muted);
+}
+
+.bf-mono,
+code {
+  font-family: var(--bf-font-mono);
+}
+
+a {
+  color: var(--bf-brand);
+}
+
+a:hover {
+  color: var(--bf-brand-hover);
+}
+
+::selection {
+  background: var(--bf-brand-soft);
+  color: var(--bf-ink);
+}
+
+// One visible keyboard focus ring everywhere.
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--bf-focus-ring);
+  outline-offset: 2px;
+}
+
+.bf-on-deep :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline-color: var(--bf-on-brand-deep);
+}
+
+img {
+  max-width: 100%;
+}
+
+hr {
+  border-color: var(--bf-line);
+  opacity: 1;
+}
+
+.visually-hidden-focusable:focus {
+  background: var(--bf-surface-raised);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .bf-display {
+    font-size: 32px;
+    line-height: 38px;
+  }
+
+  h1,
+  .bf-title-1 {
+    font-size: 26px;
+    line-height: 32px;
+  }
+}

@@ -1,22 +1,31 @@
-<div class="layout-student">
-  <header class="container-fluid">
-    <div class="container head">
-      <h1>BFC<span>ai</span></h1>
-      <nav>
-        <ul class="d-flex list-unstyled justify-content-start align-items-center gap-4">
-          <li><a routerLink="/student" class="btn btn-outline-primary">Home</a></li>
-          <li><a routerLink="/student/courses">MyCourses</a></li>
-          <li><a routerLink="/community">Communites</a></li>
-          <li><a routerLink="/">Courses Page</a></li>
-        </ul>
-      </nav>
-      <nav>
-        <app-user-menu />
+<header class="bf-topbar bf-on-deep">
+  <div class="bf-topbar-inner">
+    <a routerLink="/student" class="bf-wordmark" aria-label="BFCAI dashboard">BFC<span>ai</span></a>
+
+    <button type="button" class="bf-icon-btn bf-menu-toggle" [attr.aria-expanded]="menuOpen()" aria-controls="student-menu"
+            aria-label="Menu" (click)="menuOpen.set(!menuOpen())">
+      <i class="fa-solid fa-bars" aria-hidden="true"></i>
+    </button>
+
+    <div class="bf-collapse" id="student-menu" [class.open]="menuOpen()">
+      <nav class="bf-nav" aria-label="Student">
+        <a routerLink="/student" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
+        <a routerLink="/student/courses" routerLinkActive="active">My courses</a>
+        <a routerLink="/courses">Explore</a>
+        <a routerLink="/community">Communities</a>
       </nav>
     </div>
-  </header>
 
-  <div class="container-fluid">
-    <router-outlet />
+    <div class="bf-topbar-end">
+      <a routerLink="/cart" class="bf-icon-btn cart-icon" [attr.aria-label]="'Cart, ' + cart.count() + ' items'">
+        <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+        @if (cart.count() > 0) { <span class="bf-count cart-counter">{{ cart.count() }}</span> }
+      </a>
+      <app-user-menu />
+    </div>
   </div>
-</div>
+</header>
+
+<main class="bf-main layout-student">
+  <router-outlet />
+</main>

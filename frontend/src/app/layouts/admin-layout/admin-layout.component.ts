@@ -1,30 +1,27 @@
 import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { UserMenuComponent } from '../shared/user-menu.component';
+import { RouterOutlet } from '@angular/router';
+import { SideNavItem, SidebarShellComponent } from '../shared/sidebar-shell.component';
 
-interface NavItem {
-  label: string;
-  icon: string;
-  link: string;
-  query?: Record<string, string>;
-}
-
-/** Admin area layout (legacy Views/Shared/_Layout.cshtml). */
+/** Admin area layout: brand-deep side bar. */
 @Component({
   selector: 'app-admin-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, UserMenuComponent],
-  templateUrl: './admin-layout.component.html',
+  imports: [RouterOutlet, SidebarShellComponent],
+  template: `
+    <app-sidebar-shell area="Admin" home="/admin" [nav]="nav" contentClass="layout-admin">
+      <router-outlet />
+    </app-sidebar-shell>
+  `,
 })
 export class AdminLayoutComponent {
-  readonly nav: NavItem[] = [
-    { label: 'Dashboard', icon: 'fas fa-tachometer-alt', link: '/admin' },
-    { label: 'Manage Students', icon: 'fas fa-user-graduate', link: '/admin/users', query: { filter: 'Student' } },
-    { label: 'Manage Instructors', icon: 'fas fa-user-graduate', link: '/admin/users', query: { filter: 'Instructor' } },
-    { label: 'Manage Trackes', icon: 'fas fa-chalkboard-teacher', link: '/admin/tracks' },
-    { label: 'Manage Courses', icon: 'fas fa-chalkboard-teacher', link: '/admin/courses' },
-    { label: 'Manage Departments', icon: 'fas fa-building', link: '/admin/departments' },
-    { label: 'EnrollMents', icon: 'fas fa-calendar-alt', link: '/admin/enrollments' },
-    { label: 'Class Schedules', icon: 'fas fa-calendar-alt', link: '/admin/schedules' },
-    { label: 'Years', icon: 'fas fa-calendar-alt', link: '/admin/academic-years' },
+  readonly nav: SideNavItem[] = [
+    { label: 'Dashboard', icon: 'fa-solid fa-gauge', link: '/admin', exact: true },
+    { label: 'Students', icon: 'fa-solid fa-user-graduate', link: '/admin/users', query: { filter: 'Student' } },
+    { label: 'Instructors', icon: 'fa-solid fa-chalkboard-user', link: '/admin/users', query: { filter: 'Instructor' } },
+    { label: 'Departments', icon: 'fa-solid fa-building', link: '/admin/departments' },
+    { label: 'Tracks', icon: 'fa-solid fa-route', link: '/admin/tracks' },
+    { label: 'Courses', icon: 'fa-solid fa-book', link: '/admin/courses' },
+    { label: 'Academic years', icon: 'fa-solid fa-calendar', link: '/admin/academic-years' },
+    { label: 'Schedules', icon: 'fa-solid fa-calendar-week', link: '/admin/schedules' },
+    { label: 'Enrollments', icon: 'fa-solid fa-user-plus', link: '/admin/enrollments' },
   ];
 }
