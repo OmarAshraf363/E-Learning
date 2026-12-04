@@ -30,10 +30,10 @@ const base = process.env.BASE_URL || 'http://localhost:4200';
   await p.mouse.move(5, 5);
 
   // category tab
-  const tab = p.locator('.category-list .btn').nth(1);
+  const tab = p.locator('.category-list .bf-chip').nth(1);
   const tabName = await tab.innerText();
   await tab.click();
-  await p.waitForFunction((n) => [...document.querySelectorAll('.category-list .btn.active')].some((b) => b.textContent.trim() === n), tabName.trim());
+  await p.waitForFunction((n) => [...document.querySelectorAll('.category-list .bf-chip.active')].some((b) => b.textContent.trim() === n), tabName.trim());
   step('category tab switched: ' + tabName.trim());
 
   // navbar categories menu + search
@@ -66,8 +66,8 @@ const base = process.env.BASE_URL || 'http://localhost:4200';
   await p.waitForSelector('text=Based on');
   await p.click('.filter-btn:has-text("5 Stars")');
   await p.waitForURL('**starFilter=5');
-  await p.click('text=📚 Topics Cover');
-  step('course details: reviews filter + topics tab');
+  await p.waitForSelector('.enroll-btn a');
+  step('course details: reviews filter + buy card');
   await p.screenshot({ path: `${out}/p3-details.png`, fullPage: false });
 
   // categories + category + topic
@@ -83,7 +83,7 @@ const base = process.env.BASE_URL || 'http://localhost:4200';
   // Teach on BFCAI modal (instructor self registration)
   await p.goto(base + '/');
   await p.click('text=Teach on BFC');
-  await p.waitForSelector('text=Teach In BFCAI');
+  await p.waitForSelector('.modal-title:has-text("Teach on BFCAI")');
   const email = `teach${Date.now()}@test.com`;
   await p.fill('#ir-fullName', 'New Teacher'); await p.fill('#ir-email', email);
   await p.fill('#ir-password', 'Pass@123'); await p.fill('#ir-confirm', 'Pass@123');

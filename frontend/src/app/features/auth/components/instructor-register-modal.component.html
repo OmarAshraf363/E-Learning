@@ -1,42 +1,37 @@
 <div class="modal-header">
+  <h2 class="modal-title" id="teach-title">Teach on BFCAI</h2>
   <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
 </div>
-<div class="modal-body w-100">
-  <div class="main-thing p-3">
-    <div class="wel-back text-center">
-      <h1>Teach In BFCAI</h1>
-      <p>Please put your information</p>
-    </div>
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate aria-labelledby="teach-title">
+  <div class="modal-body bf-form">
+    <p class="bf-muted m-0">Create an instructor account to publish courses, assignments and exams.</p>
 
     @for (message of generalErrors(); track message) {
-      <div class="text-danger text-center">{{ message }}</div>
+      <div class="alert alert-danger m-0" role="alert">{{ message }}</div>
     }
 
-    <div class="form-login">
-      <form class="shadow-lg p-4 rounded bg-white" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-        <div class="form-floating mb-3">
-          <input id="ir-fullName" formControlName="fullName" class="form-control" placeholder="Full Name" />
-          <label for="ir-fullName">Name</label>
-        </div>
-        <div class="form-floating mb-3">
-          <input id="ir-email" formControlName="email" class="form-control" placeholder="name@example.com" />
-          <label for="ir-email">Email</label>
-          <app-form-errors [control]="form.controls.email" />
-        </div>
-        <div class="form-floating mb-3">
-          <input id="ir-password" type="password" formControlName="password" class="form-control" placeholder="password" />
-          <label for="ir-password">Password</label>
-          <app-form-errors [control]="form.controls.password" />
-        </div>
-        <div class="form-floating mb-3">
-          <input id="ir-confirm" type="password" formControlName="confirmPassword" class="form-control" placeholder="Confirm password" />
-          <label for="ir-confirm">Confirm Password</label>
-          <app-form-errors [control]="form.controls.confirmPassword" />
-        </div>
-        <div class="sub-btn text-center">
-          <button id="login-submit" type="submit" class="w-100 btn" [disabled]="submitting()">Register</button>
-        </div>
-      </form>
+    <div>
+      <label for="ir-fullName" class="form-label">Full name</label>
+      <input id="ir-fullName" formControlName="fullName" class="form-control" autocomplete="name" />
     </div>
+    <div>
+      <label for="ir-email" class="form-label">Email</label>
+      <input id="ir-email" type="email" formControlName="email" class="form-control" autocomplete="username" placeholder="name@example.com" />
+      <app-form-errors [control]="form.controls.email" />
+    </div>
+    <div>
+      <label for="ir-password" class="form-label">Password</label>
+      <input id="ir-password" type="password" formControlName="password" class="form-control" autocomplete="new-password" />
+      <app-form-errors [control]="form.controls.password" />
+    </div>
+    <div>
+      <label for="ir-confirm" class="form-label">Confirm password</label>
+      <input id="ir-confirm" type="password" formControlName="confirmPassword" class="form-control" autocomplete="new-password" />
+      <app-form-errors [control]="form.controls.confirmPassword" />
+    </div>
+    <button type="submit" class="btn btn-primary btn-lg w-100" [disabled]="submitting()">
+      @if (submitting()) { <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> }
+      Create instructor account
+    </button>
   </div>
-</div>
+</form>

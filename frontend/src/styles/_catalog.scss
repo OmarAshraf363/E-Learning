@@ -1,0 +1,753 @@
+// Public catalog pieces: home hero, course card preview, track cards, quotes, course hero.
+// Reference: Key Screens "Main" and "CourseDetails" artboards.
+
+// Hero on brand-deep, full bleed.
+.bf-hero {
+  background: var(--bf-brand-deep);
+  color: var(--bf-on-brand-deep);
+}
+
+.bf-hero-inner {
+  max-inline-size: calc(var(--bf-content-max) + 2 * var(--bf-gutter));
+  margin-inline: auto;
+  padding: var(--bf-space-7) var(--bf-gutter) var(--bf-space-8);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+  gap: var(--bf-space-7);
+  align-items: center;
+}
+
+.bf-hero h1,
+.bf-hero h2 {
+  color: inherit;
+}
+
+.bf-hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-inline-size: 0;
+}
+
+.bf-hero-copy h1 {
+  margin: 0;
+}
+
+.bf-hero-lead {
+  margin: 0;
+  font-size: 18px;
+  line-height: 28px;
+  max-inline-size: 52ch;
+  opacity: 0.9;
+}
+
+.bf-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bf-space-3);
+}
+
+.bf-hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bf-space-6);
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.bf-hero-stats strong {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bf-hero-card {
+  background: var(--bf-surface-raised);
+  color: var(--bf-ink);
+  border-radius: var(--bf-radius-lg);
+  padding: 20px;
+  min-inline-size: 0;
+  box-shadow: var(--bf-shadow-pop);
+}
+
+.bf-hero-card .bf-panel-title {
+  color: var(--bf-ink);
+}
+
+// Event list with date tiles
+.bf-events {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.bf-event {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: var(--bf-space-4);
+  align-items: center;
+  padding-block: var(--bf-space-3);
+  border-block-start: 1px solid var(--bf-line);
+}
+
+.bf-event:first-child {
+  border-block-start: 0;
+  padding-block-start: 0;
+}
+
+.bf-date-tile {
+  display: grid;
+  text-align: center;
+  background: var(--bf-brand-soft);
+  color: var(--bf-brand);
+  border-radius: var(--bf-radius-sm);
+  padding: 6px 0;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.bf-date-tile strong {
+  font-size: 20px;
+  line-height: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+// Course card: the hover preview sits beside the card.
+.bf-course-card {
+  position: relative;
+  overflow: visible;
+}
+
+.bf-course-card .bf-cover {
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+  text-decoration: none;
+}
+
+.bf-course-card .bf-card-link::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 56px;
+}
+
+.bf-course-card .bf-card-foot {
+  position: relative;
+  z-index: 1;
+}
+
+.bf-course-card:hover {
+  border-color: var(--bf-line-strong);
+}
+
+.bf-preview {
+  position: absolute;
+  inset-block-start: 0;
+  z-index: 30;
+  inline-size: 340px;
+  padding: var(--bf-space-5);
+  background: var(--bf-surface-raised);
+  border: 1px solid var(--bf-line);
+  border-radius: var(--bf-radius-md);
+  box-shadow: var(--bf-shadow-pop);
+}
+
+.bf-preview.modal-right {
+  inset-inline-start: calc(100% + var(--bf-space-3));
+}
+
+.bf-preview.modal-left {
+  inset-inline-end: calc(100% + var(--bf-space-3));
+}
+
+.bf-preview-title {
+  font-size: 18px;
+  line-height: 24px;
+  margin: 0 0 2px;
+}
+
+.bf-preview-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bf-space-4);
+  margin-block: var(--bf-space-3);
+  font-size: 14px;
+  color: var(--bf-ink-muted);
+}
+
+.bf-preview-meta i {
+  margin-inline-end: var(--bf-space-1);
+}
+
+.bf-preview-text {
+  font-size: 14px;
+  line-height: 20px;
+  margin: 0 0 var(--bf-space-3);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.bf-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--bf-space-2);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.bf-checklist li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: var(--bf-space-2);
+}
+
+.bf-checklist i {
+  color: var(--bf-success);
+  padding-block-start: 3px;
+}
+
+// Learning track cards
+.bf-track-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: var(--bf-space-5);
+}
+
+.bf-track-card {
+  padding: 20px;
+  gap: var(--bf-space-3);
+  --tone: var(--bf-brand);
+}
+
+.bf-track-card[data-tone='1'] {
+  --tone: var(--bf-success);
+}
+
+.bf-track-card[data-tone='2'] {
+  --tone: var(--bf-amber-ink);
+}
+
+.bf-track-bars {
+  display: flex;
+  gap: var(--bf-space-1);
+}
+
+.bf-track-bars span {
+  block-size: 8px;
+  border-radius: var(--bf-radius-pill);
+  background: var(--tone);
+}
+
+.bf-track-bars span:nth-child(1) {
+  flex: 3;
+}
+
+.bf-track-bars span:nth-child(2) {
+  flex: 2;
+  opacity: 0.55;
+}
+
+.bf-track-bars span:nth-child(3) {
+  flex: 1;
+  opacity: 0.3;
+}
+
+// Two equal columns that stack on small screens.
+.bf-two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
+  gap: var(--bf-space-5);
+  align-items: start;
+}
+
+.bf-row-link {
+  color: var(--bf-ink);
+  text-decoration: none;
+}
+
+.bf-row-link:hover {
+  background: var(--bf-surface-sunken);
+  color: var(--bf-ink);
+}
+
+.bf-dept-cover {
+  inline-size: 48px;
+  block-size: 48px;
+  border-radius: var(--bf-radius-sm);
+  background: var(--bf-brand-soft);
+  overflow: hidden;
+  flex: none;
+}
+
+.bf-dept-cover img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.bf-quote {
+  margin: 0;
+  background: var(--bf-surface-raised);
+  border: 1px solid var(--bf-line);
+  border-radius: var(--bf-radius-md);
+  padding: var(--bf-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bf-quote blockquote {
+  margin: 0;
+}
+
+.bf-quote figcaption {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--bf-ink-muted);
+}
+
+.bf-quote figcaption strong {
+  color: var(--bf-ink);
+}
+
+.bf-measure {
+  max-inline-size: 72ch;
+}
+
+[dir='rtl'] .bf-flip-rtl {
+  transform: scaleX(-1);
+}
+
+// Loading placeholder
+.bf-skeleton {
+  min-block-size: 300px;
+  background: linear-gradient(90deg, var(--bf-surface-raised), var(--bf-surface-sunken), var(--bf-surface-raised));
+  background-size: 200% 100%;
+  animation: bf-shimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes bf-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+app-pagination .pagination {
+  margin: var(--bf-space-2) 0 0;
+}
+
+app-course-card {
+  display: contents;
+}
+
+// Courses page: filters beside the results, folded into a disclosure on phones.
+.bf-filter-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: var(--bf-space-5);
+  align-items: start;
+}
+
+.bf-filters > summary {
+  display: none;
+}
+
+.bf-filters form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bf-space-5);
+}
+
+.bf-filters fieldset legend {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  margin-block-end: var(--bf-space-2);
+}
+
+.bf-filters .form-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bf-space-2);
+  font-size: 14px;
+}
+
+.bf-filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bf-space-2);
+}
+
+@media (max-width: 991.98px) {
+  .bf-filter-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bf-filters > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--bf-space-2);
+    font-weight: 600;
+    cursor: pointer;
+    margin-block-end: var(--bf-space-3);
+  }
+}
+
+// Links in the brand-deep hero
+.bf-hero a:not(.btn) {
+  color: var(--bf-on-brand-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.bf-hero a:not(.btn):hover {
+  color: var(--bf-on-brand-deep);
+  text-decoration-thickness: 2px;
+}
+
+// Course details: the hero text keeps clear of the buy card, which overlaps the hero on wide screens.
+.bf-course-hero {
+  max-inline-size: calc(var(--bf-content-max) + 2 * var(--bf-gutter));
+  margin-inline: auto;
+  padding: var(--bf-space-7) var(--bf-gutter);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: var(--bf-space-7);
+}
+
+.bf-course-hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bf-space-4);
+  min-inline-size: 0;
+}
+
+.bf-course-hero-copy h1 {
+  margin: 0;
+  color: inherit;
+}
+
+.bf-breadcrumb {
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.bf-course-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bf-space-2) var(--bf-space-5);
+  font-size: 14px;
+}
+
+.bf-course-body {
+  padding-block-start: var(--bf-space-6);
+}
+
+@media (min-width: 992px) {
+  .bf-course-aside {
+    margin-block-start: -220px;
+    position: relative;
+    z-index: 2;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .bf-course-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bf-course-aside {
+    order: -1;
+  }
+}
+
+.bf-buy-card {
+  background: var(--bf-surface-raised);
+  border: 1px solid var(--bf-line);
+  border-radius: var(--bf-radius-lg);
+  box-shadow: var(--bf-shadow-pop);
+  overflow: hidden;
+}
+
+.bf-buy-card video {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  background: var(--bf-ink);
+  display: block;
+}
+
+.bf-buy-card .bf-cover:has(video) {
+  padding: 0;
+}
+
+.bf-buy-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bf-space-4);
+}
+
+.bf-buy-price {
+  font-size: 32px;
+  line-height: 38px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.bf-buy-list {
+  margin: 0;
+  padding-inline-start: 20px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--bf-ink-muted);
+}
+
+.bf-gap-1 {
+  gap: var(--bf-space-1);
+}
+
+.bf-gap-5 {
+  gap: var(--bf-space-5);
+}
+
+.bf-gap-6 {
+  gap: var(--bf-space-6);
+}
+
+.bf-avatar-xl {
+  inline-size: 72px;
+  block-size: 72px;
+}
+
+.bf-checklist-cols {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  column-gap: var(--bf-space-5);
+}
+
+// Reviews
+.bf-review-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: var(--bf-space-5);
+  align-items: start;
+}
+
+@media (max-width: 767.98px) {
+  .bf-review-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.bf-review-summary {
+  display: grid;
+  justify-items: center;
+  gap: var(--bf-space-1);
+  text-align: center;
+}
+
+.bf-review-score {
+  font-size: 44px;
+  line-height: 48px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.bf-review-bars {
+  inline-size: 100%;
+  display: grid;
+  gap: 6px;
+  margin-block-start: var(--bf-space-3);
+}
+
+.bf-review-bar {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) 40px;
+  gap: var(--bf-space-2);
+  align-items: center;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.bf-fill-amber {
+  display: block;
+  background: var(--bf-amber);
+}
+
+.bf-review {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bf-space-2);
+  padding: var(--bf-space-4);
+}
+
+.bf-review-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--bf-space-3);
+}
+
+.bf-track-cover {
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--bf-radius-lg);
+  box-shadow: var(--bf-shadow-pop);
+}
+
+.bf-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+// Cart
+.bf-cart-item {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr) auto;
+  gap: var(--bf-space-4);
+  align-items: center;
+  padding: var(--bf-space-3);
+}
+
+.bf-cart-item .bf-cover {
+  border-radius: var(--bf-radius-sm);
+  font-size: 16px;
+  line-height: 20px;
+}
+
+.bf-cart-item-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bf-space-1);
+  min-inline-size: 0;
+}
+
+.bf-card-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.bf-card-link:hover {
+  color: var(--bf-brand);
+}
+
+.bf-cart-item-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--bf-space-2);
+}
+
+@media (max-width: 575.98px) {
+  .bf-cart-item {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+
+  .bf-cart-item-end {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
+.bf-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bf-space-4);
+}
+
+.bf-summary-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--bf-space-2) var(--bf-space-4);
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.bf-summary-list dt {
+  font-weight: 400;
+  color: var(--bf-ink-muted);
+}
+
+.bf-summary-list dd {
+  margin: 0;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.bf-summary-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-block-start: var(--bf-space-3);
+  border-block-start: 1px solid var(--bf-line);
+  font-weight: 600;
+}
+
+.bf-summary-total strong {
+  font-size: 24px;
+  line-height: 30px;
+  font-variant-numeric: tabular-nums;
+}
+
+// Result pages (payment success / cancel)
+.bf-result {
+  max-inline-size: 520px;
+  margin: var(--bf-space-6) auto 0;
+  display: grid;
+  justify-items: center;
+  gap: var(--bf-space-3);
+  text-align: center;
+  background: var(--bf-surface-raised);
+  border: 1px solid var(--bf-line);
+  border-radius: var(--bf-radius-md);
+  padding: var(--bf-space-6);
+}
+
+.bf-result h1 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 30px;
+}
+
+.bf-result p {
+  margin: 0;
+  color: var(--bf-ink-muted);
+}
+
+.bf-result .bf-summary-list {
+  inline-size: 100%;
+  text-align: start;
+  margin-block: var(--bf-space-2);
+}
+
+.bf-result-icon {
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: var(--bf-radius-pill);
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+}
+
+.bf-result-ok {
+  background: var(--bf-success-soft);
+  color: var(--bf-success);
+}
+
+.bf-result-bad {
+  background: var(--bf-danger-soft);
+  color: var(--bf-danger);
+}

@@ -1,4 +1,4 @@
-import { CurrencyPipe } from '@angular/common';
+import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { Component, ElementRef, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FileUrlPipe } from '../../../shared/pipes/file-url.pipe';
@@ -8,59 +8,65 @@ import { CartStore } from '../../cart/data-access/cart.store';
 import { CourseCard } from '../data-access/catalog.models';
 
 /**
- * Course card with the hover popover (legacy ".one-course" + "openModalWhenHover" in Home.js).
- * The popover opens on the left when the card is close to the right edge of the window.
- * The buy button is app-course-cart-button ("Add to Cart", "Go to Cart" or "Open course").
+ * Course card (design system "course card"): cover, title, instructor, rating, then price and the
+ * cart button ("Add to Cart", "Go to Cart" or "Open course") in the footer.
+ * Hovering shows a preview with the description and objectives (legacy ".modal-test" popover);
+ * it opens on the left when the card is close to the end of the window.
  */
 @Component({
   selector: 'app-course-card',
-  imports: [RouterLink, CurrencyPipe, FileUrlPipe, StarRatingComponent, CourseCartButtonComponent],
+  imports: [RouterLink, CurrencyPipe, DecimalPipe, FileUrlPipe, StarRatingComponent, CourseCartButtonComponent],
   template: `
-    <div class="one-course" [routerLink]="['/courses', course().id]" (mouseenter)="open()" (mouseleave)="hovered.set(false)">
-      <div class="course-video mb-3">
-        <img [src]="course().image | fileUrl: 'images/online-courses.png'" [alt]="course().title" />
+    <article class="bf-card bf-course-card one-course" (mouseenter)="open()" (mouseleave)="hovered.set(false)">
+      <a class="bf-cover" [routerLink]="['/courses', course().id]" tabindex="-1" aria-hidden="true">
+        @if (course().image && !imageFailed()) {
+          <img [src]="course().image | fileUrl" alt="" loading="lazy" (error)="imageFailed.set(true)" />
+        } @else {
+          <span>{{ course().title }}</span>
+        }
+      </a>
+      <div class="bf-card-body">
+        <a class="course-title bf-card-link" [routerLink]="['/courses', course().id]">
+          <h5 class="bf-card-title">{{ course().title }}</h5>
+        </a>
+        @if (course().instructorName) {
+          <p class="bf-card-meta">{{ course().instructorName }}</p>
+        }
+        @if (course().rate) {
+          <span class="bf-rating">
+            <app-star-rating [rate]="course().rate" />
+            <span class="bf-rating-num">{{ course().rate | number: '1.1-1' }}</span>
+          </span>
+        } @else {
+          <span class="bf-card-meta">No reviews yet</span>
+        }
+        @if (cart.isEnrolled(course().id)) {
+          <span class="bf-badge bf-badge-success align-self-start"><i class="fa-solid fa-check" aria-hidden="true"></i> Enrolled</span>
+        }
       </div>
-      <div class="course-title"><h5>{{ course().title }}</h5></div>
-      <div class="w-75 instructor"><h6>{{ course().instructorName }}</h6></div>
-      <div class="rating"><app-star-rating [rate]="course().rate" /></div>
-      <div class="price"><span>{{ course().price | currency }}</span></div>
-      @if (cart.isEnrolled(course().id)) {
-        <div class="price"><h6>You Enrolled in This Course</h6></div>
-      }
+      <div class="bf-card-foot">
+        <strong class="bf-price">{{ course().price ?? 0 | currency }}</strong>
+        <app-course-cart-button [courseId]="course().id" cssClass="btn btn-sm btn-quiet" />
+      </div>
 
-      <div class="modal-test p-4" [class.modal-left]="openLeft()" [class.modal-right]="!openLeft()"
-           [style.display]="hovered() ? 'block' : 'none'" (click)="$event.stopPropagation()">
-        <div class="modal-course-header">
-          <h3 class="modal-course-name mb-3">{{ course().title }}</h3>
-          <h5>by <span>{{ course().instructorName }}</span></h5>
+      <div class="bf-preview modal-test" [class.modal-left]="openLeft()" [class.modal-right]="!openLeft()"
+           [style.display]="hovered() ? 'block' : 'none'" aria-hidden="true">
+        <h3 class="bf-preview-title">{{ course().title }}</h3>
+        @if (course().instructorName) { <p class="bf-card-meta">by {{ course().instructorName }}</p> }
+        <div class="bf-preview-meta">
+          <span><i class="fa-solid fa-circle-play" aria-hidden="true"></i> {{ course().videosCount }} videos</span>
+          <span><i class="fa-solid fa-users" aria-hidden="true"></i> {{ course().numOfEnrolments }} enrolled</span>
         </div>
-        <div class="modal-course-details d-flex justify-content-between mb-2">
-          <div class="course-videos"><span><i class="fas fa-play-circle me-2"></i>{{ course().videosCount }} Videos</span></div>
-          <div class="course-enrollments"><span><i class="fas fa-users me-2"></i>{{ course().numOfEnrolments }} Enrolled</span></div>
-        </div>
-        <div class="modal-course-description mb-2"><p>{{ course().description }}</p></div>
-        <div class="modal-course-about">
-          <div class="course-objectives">
-            <ul class="list-unstyled">
-              @for (objective of course().learningObjectives; track $index) {
-                <li class="d-flex justify-content-start align-items-baseline gap-1">
-                  <i class="fas fa-check-circle text-success me-2"></i>
-                  <p class="m-1">{{ objective }}</p>
-                </li>
-              }
-            </ul>
-          </div>
-        </div>
-        <div class="d-flex justify-content-center mt-2">
-          <app-course-cart-button [courseId]="course().id" cssClass="btn cus-btn px-5 py-2" buttonStyle="border-radius: 5px; font-size: 1.1rem" />
-        </div>
+        @if (course().description) { <p class="bf-preview-text">{{ course().description }}</p> }
+        @if (course().learningObjectives.length) {
+          <ul class="bf-checklist">
+            @for (objective of course().learningObjectives.slice(0, 4); track $index) {
+              <li><i class="fa-solid fa-check" aria-hidden="true"></i>{{ objective }}</li>
+            }
+          </ul>
+        }
       </div>
-    </div>
-  `,
-  styles: `
-    :host { display: contents; }
-    .one-course { cursor: pointer; }
-    .modal-test { max-width: 700px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1); border-radius: 10px; background-color: #fff; cursor: default; }
+    </article>
   `,
 })
 export class CourseCardComponent {
@@ -71,11 +77,14 @@ export class CourseCardComponent {
 
   readonly hovered = signal(false);
   readonly openLeft = signal(false);
+  /** A missing cover file falls back to the title on a tinted cover. */
+  readonly imageFailed = signal(false);
 
   open(): void {
+    if (!window.matchMedia('(hover: hover) and (min-width: 992px)').matches) return;
     const card = (this.host.nativeElement as HTMLElement).querySelector('.one-course');
     const rect = card?.getBoundingClientRect();
-    this.openLeft.set(!!rect && window.innerWidth - rect.right < 400);
+    this.openLeft.set(!!rect && window.innerWidth - rect.right < 380);
     this.hovered.set(true);
   }
 }

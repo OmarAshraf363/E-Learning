@@ -11,7 +11,6 @@ import { matchValidator } from '../../../../shared/validators';
   selector: 'app-register-page',
   imports: [ReactiveFormsModule, RouterLink, FormErrorsComponent],
   templateUrl: './register-page.component.html',
-  styleUrl: './register-page.component.scss',
 })
 export class RegisterPageComponent {
   private readonly auth = inject(AuthService);

@@ -11,32 +11,28 @@ import { AccountApi } from '../data-access/account.api';
   selector: 'app-change-password-page',
   imports: [ReactiveFormsModule, FormErrorsComponent],
   template: `
-    <h3>Change password</h3>
-    <div class="row">
-      <div class="col-md-6">
-        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-          @for (message of generalErrors(); track message) {
-            <div class="text-danger">{{ message }}</div>
-          }
-          <div class="form-floating mb-3">
-            <input id="oldPassword" type="password" formControlName="oldPassword" class="form-control" autocomplete="current-password" placeholder="Current password" />
-            <label for="oldPassword" class="form-label">Current password</label>
-            <app-form-errors [control]="form.controls.oldPassword" />
-          </div>
-          <div class="form-floating mb-3">
-            <input id="newPassword" type="password" formControlName="newPassword" class="form-control" autocomplete="new-password" placeholder="New password" />
-            <label for="newPassword" class="form-label">New password</label>
-            <app-form-errors [control]="form.controls.newPassword" />
-          </div>
-          <div class="form-floating mb-3">
-            <input id="confirmPassword" type="password" formControlName="confirmPassword" class="form-control" autocomplete="new-password" placeholder="Confirm new password" />
-            <label for="confirmPassword" class="form-label">Confirm new password</label>
-            <app-form-errors [control]="form.controls.confirmPassword" />
-          </div>
-          <button type="submit" class="w-100 btn btn-lg btn-primary" [disabled]="saving()">Update password</button>
-        </form>
+    <form class="bf-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <h2 class="bf-panel-title m-0">Change password</h2>
+      @for (message of generalErrors(); track message) {
+        <div class="alert alert-danger m-0" role="alert">{{ message }}</div>
+      }
+      <div>
+        <label for="oldPassword" class="form-label">Current password</label>
+        <input id="oldPassword" type="password" formControlName="oldPassword" class="form-control" autocomplete="current-password" />
+        <app-form-errors [control]="form.controls.oldPassword" />
       </div>
-    </div>
+      <div>
+        <label for="newPassword" class="form-label">New password</label>
+        <input id="newPassword" type="password" formControlName="newPassword" class="form-control" autocomplete="new-password" />
+        <app-form-errors [control]="form.controls.newPassword" />
+      </div>
+      <div>
+        <label for="confirmPassword" class="form-label">Confirm new password</label>
+        <input id="confirmPassword" type="password" formControlName="confirmPassword" class="form-control" autocomplete="new-password" />
+        <app-form-errors [control]="form.controls.confirmPassword" />
+      </div>
+      <div><button type="submit" class="btn btn-primary" [disabled]="saving()">Update password</button></div>
+    </form>
   `,
 })
 export class ChangePasswordPageComponent {

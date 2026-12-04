@@ -1,136 +1,149 @@
-<section class="container-fluid baner mb-4">
-  <div class="baner-container d-flex align-items-center h-100 position-relative">
-    <div class="part-info">
-      <div class="part-info-welcome w-75 mb-3">
-        <p class="w-100">Hello There, grow your skills and advance your career with BFC<span>AI</span> platform Learning</p>
+<section class="bf-hero bf-on-deep">
+  <div class="bf-hero-inner">
+    <div class="bf-hero-copy">
+      <h1 class="bf-display">Learn computing the way FCAI teaches it</h1>
+      <p class="bf-hero-lead">
+        Courses from the Faculty of Computers and AI at Banha University: video lessons, assignments,
+        quizzes and exams, with your progress saved as you go.
+      </p>
+      <div class="bf-hero-actions">
+        <button type="button" class="btn btn-amber btn-lg" (click)="scrollToCourses()">Explore courses</button>
+        <button type="button" class="btn btn-outline-light btn-lg" (click)="openTeachModal()">Teach on BFCAI</button>
       </div>
-      <div class="part-info-nums mb-4"><h6>2m Learning about this</h6></div>
-      <div class="part-info-btns d-flex justify-content-start align-items-center gap-3">
-        <button type="button" class="btn btn-explor" (click)="scrollToCourses()">Explor Courses <i class="fa-solid fa-arrow-down"></i></button>
-        <button type="button" class="btn btn-teach" (click)="openTeachModal()">Teach on BFC<span>Ai</span></button>
-      </div>
+      @if (home(); as h) {
+        <div class="bf-hero-stats">
+          <span><strong>{{ h.courses.totalCount }}</strong> courses</span>
+          @if (departmentCount()) { <span><strong>{{ departmentCount() }}</strong> departments</span> }
+          @if (h.topTracks.length) { <span><strong>{{ h.topTracks.length }}</strong> learning tracks</span> }
+        </div>
+      }
     </div>
-    <div class="part-img position-absolute top-0 end-0">
-      <img src="images/cch95u9n3wpbme2zzh5n4uwg0.png" alt="" />
-    </div>
+
+    @if (home()?.events?.length) {
+      <aside class="bf-hero-card" aria-labelledby="events-title">
+        <h2 id="events-title" class="bf-panel-title">Coming up at FCAI</h2>
+        <ul class="bf-events">
+          @for (event of home()!.events.slice(0, 4); track event.id) {
+            <li class="bf-event">
+              <span class="bf-date-tile">
+                <strong>{{ event.date | date: 'dd' }}</strong>
+                <span>{{ event.date | date: 'MMM' }}</span>
+              </span>
+              <span>
+                <span class="bf-row-title d-block">{{ event.name }}</span>
+                <span class="bf-row-meta d-block">
+                  {{ event.description }}@if (event.department) {<span class="bf-muted"> {{ event.department }}</span>}
+                </span>
+              </span>
+            </li>
+          }
+        </ul>
+      </aside>
+    }
   </div>
 </section>
 
 @if (home(); as h) {
-  <section id="courses" class="courses container p-3 mb-5">
-    <div class="mb-4"><h4>Top Courses for You</h4></div>
-    <app-course-grid [courses]="topCourses()" />
-  </section>
+  <div class="bf-page">
+    <section id="courses" class="bf-section" aria-labelledby="top-title">
+      <div class="bf-section-head"><h2 id="top-title">Top courses for you</h2></div>
+      <app-course-grid [courses]="topCourses()" emptyText="You are enrolled in all of our top courses." />
+    </section>
 
-  <section class="container courses-by-category">
-    <div class="category-list">
-      <ul class="d-flex list-unstyled justify-content-start align-items-center gap-3">
-        <li><button type="button" class="btn" [class.active]="selectedDepartment() === 0" [class.cus-btn]="selectedDepartment() !== 0" (click)="selectDepartment(0)">All</button></li>
-        @for (dept of h.topDepartments; track dept.id) {
-          <li>
-            <button type="button" class="btn" [class.active]="selectedDepartment() === dept.id" [class.cus-btn]="selectedDepartment() !== dept.id"
-                    (click)="selectDepartment(dept.id)">{{ dept.name }}</button>
-          </li>
-        }
-      </ul>
-    </div>
-    <hr />
-    <section class="courses container p-3 mb-5">
+    <section class="bf-section" aria-labelledby="dept-title">
+      <div class="bf-section-head">
+        <h2 id="dept-title">Courses by department</h2>
+        <div class="bf-chips category-list" role="tablist" aria-label="Department">
+          <button type="button" role="tab" class="bf-chip" [class.active]="selectedDepartment() === 0"
+                  [attr.aria-selected]="selectedDepartment() === 0" (click)="selectDepartment(0)">All</button>
+          @for (dept of h.topDepartments; track dept.id) {
+            <button type="button" role="tab" class="bf-chip" [class.active]="selectedDepartment() === dept.id"
+                    [attr.aria-selected]="selectedDepartment() === dept.id" (click)="selectDepartment(dept.id)">{{ dept.name }}</button>
+          }
+        </div>
+      </div>
       @if (departmentDescription() && selectedDepartment() !== 0) {
-        <div class="department-Description"><p class="w-75">{{ departmentDescription() }}</p></div>
+        <p class="bf-muted bf-measure m-0">{{ departmentDescription() }}</p>
       }
       @if (tabCourses(); as page) {
-        <app-course-grid [courses]="page.items" />
-        <nav class="mt-4">
-          <app-pagination [page]="page.page" [totalPages]="page.totalPages" (pageChange)="selectDepartment(selectedDepartment(), $event)" />
-        </nav>
+        <app-course-grid [courses]="page.items" emptyText="No courses in this department yet." />
+        <app-pagination [page]="page.page" [totalPages]="page.totalPages" (pageChange)="selectDepartment(selectedDepartment(), $event)" />
       }
     </section>
-  </section>
 
-  <section class="top-category container">
-    <div class="top-category-header mb-4"><h3>Top Categories</h3></div>
-    <div class="categories">
-      @for (dept of h.topDepartments; track dept.id) {
-        <div class="one-category border-0 shadow-sm rounded">
-          <img [src]="dept.cover | fileUrl" [alt]="dept.name" class="card-img-top" />
-          <div class="card-body text-center">
-            <h5 class="card-title">{{ dept.name }}</h5>
-            <p class="card-text">{{ dept.description.length > 250 ? dept.description.slice(0, 250) + '...' : dept.description }}</p>
-            <a [routerLink]="['/category', dept.id]" class="btn">Explore <i class="fa-solid fa-arrow-right"></i></a>
-          </div>
+    @if (h.topTracks.length) {
+      <section class="bf-section" aria-labelledby="tracks-title">
+        <div class="bf-section-head"><h2 id="tracks-title">Learning tracks</h2></div>
+        <div class="bf-track-grid">
+          @for (track of h.topTracks; track track.id; let i = $index) {
+            <a class="bf-card bf-track-card" [routerLink]="['/tracks', track.id]" [attr.data-tone]="i % 3">
+              <span class="bf-track-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+              <h3 class="bf-card-title">{{ track.title }}</h3>
+              <p class="bf-card-meta">{{ track.description | slice: 0 : 150 }}{{ track.description.length > 150 ? '…' : '' }}</p>
+              <span class="bf-card-meta">
+                {{ track.numOfCourses }} {{ track.numOfCourses === 1 ? 'course' : 'courses' }},
+                {{ track.numOfEnrollments }} {{ track.numOfEnrollments === 1 ? 'student' : 'students' }}
+              </span>
+            </a>
+          }
         </div>
+      </section>
+    }
+
+    @if (auth.hasRole('Student') && recommendations().length) {
+      <section class="bf-section" aria-labelledby="rec-title">
+        <div class="bf-section-head"><h2 id="rec-title">Recommended for you</h2></div>
+        <app-course-grid [courses]="recommendations()" />
+      </section>
+    }
+
+    <div class="bf-two-col">
+      @if (h.topDepartments.length) {
+        <section class="bf-section" aria-labelledby="cat-title">
+          <div class="bf-section-head">
+            <h2 id="cat-title">Departments</h2>
+            <a routerLink="/category" class="btn btn-sm btn-quiet">All departments</a>
+          </div>
+          <div class="bf-rows">
+            @for (dept of h.topDepartments; track dept.id) {
+              <a class="bf-row bf-row-link" [routerLink]="['/category', dept.id]">
+                <span class="bf-person">
+                  <span class="bf-dept-cover">
+                    @if (dept.cover) { <img [src]="dept.cover | fileUrl" alt="" loading="lazy" /> }
+                  </span>
+                  <span>
+                    <strong>{{ dept.name }}</strong>
+                    <small>{{ dept.description | slice: 0 : 110 }}{{ dept.description.length > 110 ? '…' : '' }}</small>
+                  </span>
+                </span>
+                <i class="fa-solid fa-chevron-right bf-muted bf-flip-rtl" aria-hidden="true"></i>
+              </a>
+            }
+          </div>
+        </section>
+      }
+
+      @if (h.testimonials.length) {
+        <section class="bf-section" aria-labelledby="say-title">
+          <div class="bf-section-head"><h2 id="say-title">What students say</h2></div>
+          @for (item of h.testimonials.slice(0, 3); track item.id) {
+            <figure class="bf-quote">
+              <blockquote class="feedback-text">{{ item.content }}</blockquote>
+              <figcaption>
+                <strong>{{ item.userName }}</strong> on
+                <a [routerLink]="['/courses', item.courseId]">{{ item.courseName }}</a>,
+                {{ item.date | date: 'MMM d, yyyy' }}
+              </figcaption>
+            </figure>
+          }
+        </section>
       }
     </div>
-  </section>
-
-  <section class="container tracks my-5">
-    <div class="tracks-header text-center mb-4">
-      <h3 class="fw-bold">Explore Our Learning Tracks</h3>
-      <p class="text-muted">Choose a track and dive deep into the knowledge you seek.</p>
+  </div>
+} @else {
+  <div class="bf-page" aria-busy="true">
+    <div class="bf-cards">
+      @for (n of [1, 2, 3]; track n) { <div class="bf-card bf-skeleton"></div> }
     </div>
-    <div class="tracks-list row g-4">
-      @for (track of h.topTracks; track track.id) {
-        <div class="col-md-6 col-lg-4">
-          <div class="track-card shadow-sm border-0 rounded">
-            <img [src]="track.cover | fileUrl" [alt]="track.title" class="track-img rounded-top" />
-            <div class="card-body p-3">
-              <div class="track-head d-flex justify-content-between align-items-center">
-                <h5 class="track-title mb-2">{{ track.title }}</h5>
-                <span>{{ track.numOfCourses }} Course</span>
-              </div>
-              <p class="track-description text-muted mb-3">
-                {{ track.description.length > 150 ? track.description.slice(0, 150) + '...' : track.description }}
-              </p>
-              <h6 class="fs-6">{{ track.numOfEnrollments }} student</h6>
-              <a [routerLink]="['/tracks', track.id]" class="btn btn-outline-primary w-100">Explore Track</a>
-            </div>
-          </div>
-        </div>
-      }
-    </div>
-  </section>
-
-  @if (auth.hasRole('Student')) {
-    <section class="courses container p-3 mb-5">
-      <div class="mb-4"><h4>Recommendation Courses for You</h4></div>
-      <app-course-grid [courses]="recommendations()" />
-    </section>
-  }
-
-  <section class="container feedback-section my-5">
-    <div class="feedbacks-header text-center mb-4"><h3>What Our Students Say ?</h3></div>
-    <div class="feedbacks row">
-      @for (item of h.testimonials; track item.id) {
-        <div class="col-md-6 col-lg-4 mb-4">
-          <div class="card feedback-card p-4 shadow-sm">
-            <div class="feedback-user d-flex align-items-center mb-3">
-              <img [src]="item.userPicture | fileUrl: 'images/default-avatar.svg'" alt="User Image" class="rounded-circle user-img me-3" />
-              <div class="user-details">
-                <h6 class="mb-0">{{ item.userName }}</h6>
-                <a [routerLink]="['/courses', item.courseId]" class="btn btn-outline-light text-muted">{{ item.courseName }}</a>
-              </div>
-            </div>
-            <div class="feedback-text"><p>{{ item.content }}</p></div>
-            <div class="feedback-date text-muted"><small>Reviewed on: {{ item.date | date: 'MMM dd, yyyy' }}</small></div>
-          </div>
-        </div>
-      }
-    </div>
-  </section>
-
-  <section class="events container p-3 mb-5">
-    <h4>Upcoming Events</h4>
-    <table class="table table-striped">
-      <thead><tr><th>Date</th><th>Event Title</th><th>Description</th><th>Created By</th><th>Department</th></tr></thead>
-      <tbody>
-        @for (event of h.events; track event.id) {
-          <tr>
-            <td>{{ event.date | date: 'MMMM d, yyyy' }}</td><td>{{ event.name }}</td><td>{{ event.description }}</td>
-            <td>{{ event.createdBy }}</td><td>{{ event.department }}</td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  </section>
+  </div>
 }

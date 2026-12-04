@@ -6,21 +6,17 @@ import { RouterLink } from '@angular/router';
   selector: 'app-checkout-cancel-page',
   imports: [RouterLink],
   template: `
-    <section class="container py-5 text-center">
-      <div class="row">
-        <div class="col-md-8 offset-md-2">
-          <div class="card shadow-sm p-4">
-            <div class="card-body">
-              <h1 class="display-4 text-danger mb-4"><i class="fas fa-times-circle"></i> Payment Canceled</h1>
-              <p class="lead">It seems your payment was not completed. Please try again or contact support if you have any issues.</p>
-              <a routerLink="/cart" class="btn btn-primary mt-4 me-2">Return to Cart</a>
-              <a routerLink="/" class="btn btn-secondary mt-4">Continue Browsing</a>
-            </div>
-          </div>
+    <div class="bf-page bf-page-narrow">
+      <div class="bf-result">
+        <span class="bf-result-icon bf-result-bad"><i class="fa-solid fa-xmark" aria-hidden="true"></i></span>
+        <h1>Payment Canceled</h1>
+        <p>Your payment was not completed and you were not charged. Your courses are still in your cart.</p>
+        <div class="bf-page-actions justify-content-center">
+          <a routerLink="/cart" class="btn btn-primary">Return to Cart</a>
+          <a routerLink="/" class="btn btn-secondary">Continue Browsing</a>
         </div>
       </div>
-    </section>
+    </div>
   `,
-  styles: `.lead { font-size: 1.25rem; }`,
 })
 export class CheckoutCancelPageComponent {}

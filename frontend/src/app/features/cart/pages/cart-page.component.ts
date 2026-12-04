@@ -1,6 +1,6 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { ProblemDetails } from '../../../core/models/problem-details';
@@ -17,7 +17,7 @@ import { CartStore } from '../data-access/cart.store';
  */
 @Component({
   selector: 'app-cart-page',
-  imports: [CurrencyPipe, FileUrlPipe, CourseGridComponent],
+  imports: [RouterLink, CurrencyPipe, FileUrlPipe, CourseGridComponent],
   templateUrl: './cart-page.component.html',
 })
 export class CartPageComponent implements OnInit {

@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { PagedResult } from '../../../core/models/paged-result';
 import { PaginationComponent } from '../../../shared/components/pagination.component';
+import { StarRatingComponent } from '../../../shared/components/star-rating.component';
 import { CourseGridComponent } from '../components/course-grid.component';
 import { CatalogApi } from '../data-access/catalog.api';
 import { CourseCard } from '../data-access/catalog.models';
@@ -14,9 +15,8 @@ import { CourseCard } from '../data-access/catalog.models';
  */
 @Component({
   selector: 'app-courses-page',
-  imports: [FormsModule, CourseGridComponent, PaginationComponent],
+  imports: [FormsModule, CourseGridComponent, PaginationComponent, StarRatingComponent],
   templateUrl: './courses-page.component.html',
-  styleUrl: './courses-page.component.scss',
 })
 export class CoursesPageComponent {
   private readonly api = inject(CatalogApi);
@@ -33,6 +33,8 @@ export class CoursesPageComponent {
   readonly categories = toSignal(this.api.categories(), { initialValue: [] });
   readonly result = signal<PagedResult<CourseCard> | null>(null);
   readonly ratings = [5, 4, 3, 2, 1];
+  /** Filters start open on wide screens and folded on phones. */
+  readonly filtersOpen = window.matchMedia('(min-width: 992px)').matches;
 
   /** Filter form values (applied on "Apply Filters"). */
   readonly form = { categoryId: null as number | null, rate: null as number | null, price: 0 };
@@ -49,7 +51,7 @@ export class CoursesPageComponent {
       this.api
         .courses(
           { search: this.search(), categoryId: this.form.categoryId, rate: this.form.rate, price: this.form.price || null, instructorId: this.instructorId() },
-          { page: this.page() ? +this.page()! : 1, pageSize: 6 },
+          { page: this.page() ? +this.page()! : 1, pageSize: 9 },
         )
         .subscribe((r) => this.result.set(r));
     });

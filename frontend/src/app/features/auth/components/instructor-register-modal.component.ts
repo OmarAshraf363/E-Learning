@@ -15,7 +15,6 @@ import { AuthApi } from '../data-access/auth.api';
   selector: 'app-instructor-register-modal',
   imports: [ReactiveFormsModule, FormErrorsComponent],
   templateUrl: './instructor-register-modal.component.html',
-  styleUrl: './instructor-register-modal.component.scss',
 })
 export class InstructorRegisterModalComponent {
   readonly modal = inject(NgbActiveModal);

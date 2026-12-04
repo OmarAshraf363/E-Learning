@@ -15,38 +15,31 @@ import { CheckoutResult } from '../data-access/cart.models';
   selector: 'app-checkout-success-page',
   imports: [RouterLink, CurrencyPipe, DatePipe],
   template: `
-    <section class="container py-5 text-center">
-      <div class="row">
-        <div class="col-md-8 offset-md-2">
-          <div class="card shadow-sm p-4">
-            <div class="card-body">
-              @if (result(); as r) {
-                <h1 class="display-4 text-success mb-4"><i class="fas fa-check-circle"></i> Payment Successful!</h1>
-                <p class="lead">Thank you for your purchase. Your order has been placed successfully, and your payment is being processed.</p>
-                <div class="order-summary mt-4">
-                  <h5 class="mb-3">Order Summary</h5>
-                  <p><strong>Order Date:</strong> {{ r.orderDate | date: 'MMMM dd, yyyy' }}</p>
-                  <p><strong>Order Total:</strong> {{ r.total | currency }}</p>
-                  <p><strong>Status:</strong> Your order is being processed and will be available shortly.</p>
-                </div>
-                <a routerLink="/" class="btn btn-primary mt-4">Continue Shopping</a>
-              } @else if (error()) {
-                <h1 class="display-5 text-danger mb-4"><i class="fas fa-times-circle"></i> Payment not confirmed</h1>
-                <p class="lead">{{ error() }}</p>
-                <a routerLink="/cart" class="btn btn-primary mt-4">Return to Cart</a>
-              } @else {
-                <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Confirming payment...</span></div>
-                <p class="mt-3">Confirming your payment...</p>
-              }
-            </div>
+    <div class="bf-page bf-page-narrow">
+      <div class="bf-result">
+        @if (result(); as r) {
+          <span class="bf-result-icon bf-result-ok"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
+          <h1>Payment successful</h1>
+          <p>Thank you for your purchase. Your courses are ready in your dashboard.</p>
+          <dl class="bf-summary-list">
+            <dt>Order date</dt><dd>{{ r.orderDate | date: 'MMMM d, yyyy' }}</dd>
+            <dt>Order total</dt><dd>{{ r.total | currency }}</dd>
+          </dl>
+          <div class="bf-page-actions justify-content-center">
+            <a routerLink="/student/courses" class="btn btn-primary">Go to my courses</a>
+            <a routerLink="/" class="btn btn-secondary">Continue Shopping</a>
           </div>
-        </div>
+        } @else if (error()) {
+          <span class="bf-result-icon bf-result-bad"><i class="fa-solid fa-xmark" aria-hidden="true"></i></span>
+          <h1>Payment not confirmed</h1>
+          <p>{{ error() }}</p>
+          <a routerLink="/cart" class="btn btn-primary">Return to Cart</a>
+        } @else {
+          <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Confirming payment...</span></div>
+          <p>Confirming your payment...</p>
+        }
       </div>
-    </section>
-  `,
-  styles: `
-    .lead { font-size: 1.25rem; }
-    .order-summary { background-color: #f8f9fa; padding: 20px; border-radius: 10px; border: 1px solid #dee2e6; }
+    </div>
   `,
 })
 export class CheckoutSuccessPageComponent implements OnInit {

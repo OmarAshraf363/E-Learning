@@ -7,12 +7,18 @@ import { CourseCard } from '../data-access/catalog.models';
 @Component({
   selector: 'app-topic-page',
   imports: [CourseGridComponent],
-  styleUrl: './topic-page.component.scss',
   template: `
-    <section id="courses" class="courses container p-3 mb-5">
-      <div class="mb-4"><h5 class="fw-bolder">Courses That have <span class="text-warning">{{ word() }}</span></h5></div>
-      <app-course-grid [courses]="courses()" emptyText="No Result Found ..." />
-    </section>
+    <div class="bf-page">
+      <header class="bf-page-head">
+        <div>
+          <span class="bf-page-kicker">Topic</span>
+          <h1>Courses that have “{{ word() }}”</h1>
+        </div>
+      </header>
+      <section id="courses" aria-label="Results">
+        <app-course-grid [courses]="courses()" emptyText="No courses cover this topic yet." />
+      </section>
+    </div>
   `,
 })
 export class TopicPageComponent {

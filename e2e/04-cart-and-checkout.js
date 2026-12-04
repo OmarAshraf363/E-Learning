@@ -38,7 +38,7 @@ const base = process.env.BASE_URL || 'http://localhost:4200';
   await p.waitForSelector('.swal2-container:has-text("This course is already in your cart.")');
   await p.click('.swal2-confirm');
   await p.waitForSelector('h5.card-title:text("Digital Circuits")');
-  if ((await p.locator('.col-lg-8 h5.card-title').count()) !== 1) throw new Error('the course must be in the cart once');
+  if ((await p.locator('.bf-cart-items h5.card-title').count()) !== 1) throw new Error('the course must be in the cart once');
   if (await p.locator('text=Tax').count()) throw new Error('the tax line should be removed');
   step('same course twice -> "already in your cart", no tax line');
 
@@ -78,7 +78,7 @@ const base = process.env.BASE_URL || 'http://localhost:4200';
   step(`second course added from the card popover (${added}), badge = 2`);
 
   // Remove one
-  await p.locator('.card', { hasText: added }).locator('button[title=Remove]').click();
+  await p.locator('.bf-cart-item', { hasText: added }).locator('button[title=Remove]').click();
   await p.waitForSelector('.cart-counter:text("1")');
   step('remove item');
 

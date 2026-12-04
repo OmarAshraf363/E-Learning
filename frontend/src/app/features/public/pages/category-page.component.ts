@@ -4,33 +4,38 @@ import { CourseGridComponent } from '../components/course-grid.component';
 import { CatalogApi } from '../data-access/catalog.api';
 import { Category } from '../data-access/catalog.models';
 
-/** Legacy Customer/Home/Category/{id}: department courses + popular topics (keywords). */
+/** One department: its courses and popular topics (keywords). */
 @Component({
   selector: 'app-category-page',
   imports: [RouterLink, CourseGridComponent],
-  styleUrl: './category-page.component.scss',
   template: `
     @if (category(); as c) {
-      <section class="category-details px-xl-5">
-        <div class="category-details-header"><h4>{{ c.name }} | {{ c.courses.length }} Courses</h4></div>
-        <div class="w-75 px-3 category-details-description"><p>{{ c.description }}</p></div>
-      </section>
+      <div class="bf-page">
+        <header class="bf-page-head">
+          <div>
+            <nav aria-label="Breadcrumb" class="bf-page-kicker"><a routerLink="/category">Departments</a></nav>
+            <h1>{{ c.name }}</h1>
+            @if (c.description) { <p class="bf-measure">{{ c.description }}</p> }
+          </div>
+          <span class="bf-badge bf-badge-brand">{{ c.courses.length }} {{ c.courses.length === 1 ? 'course' : 'courses' }}</span>
+        </header>
 
-      <section id="courses" class="courses container p-3 mb-5">
-        <div class="mb-4"><h5>Top Courses for You in {{ c.name }}</h5></div>
-        <app-course-grid [courses]="c.courses" />
-      </section>
+        <section id="courses" class="bf-section" aria-labelledby="dept-courses">
+          <div class="bf-section-head"><h2 id="dept-courses">Top courses for you in {{ c.name }}</h2></div>
+          <app-course-grid [courses]="c.courses" emptyText="No courses in this department yet." />
+        </section>
 
-      <section class="topic-container container mb-5">
-        <div class="topic-header mb-4"><h5>Popular Topic</h5></div>
-        <div class="topics">
-          @for (topic of c.keyWords; track topic) {
-            <div class="one-topic">
-              <a [routerLink]="['/topic', topic]" style="border-color: lightgray" class="btn text-black btn-outline-light">{{ topic }}</a>
+        @if (c.keyWords.length) {
+          <section class="bf-section" aria-labelledby="dept-topics">
+            <div class="bf-section-head"><h2 id="dept-topics">Popular topics</h2></div>
+            <div class="bf-chips">
+              @for (topic of c.keyWords; track topic) {
+                <a class="bf-chip" [routerLink]="['/topic', topic]">{{ topic }}</a>
+              }
             </div>
-          }
-        </div>
-      </section>
+          </section>
+        }
+      </div>
     }
   `,
 })

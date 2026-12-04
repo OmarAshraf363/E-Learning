@@ -4,38 +4,45 @@ import { CourseGridComponent } from '../components/course-grid.component';
 import { CatalogApi } from '../data-access/catalog.api';
 import { PublicTrack } from '../data-access/catalog.models';
 
-/** Legacy Customer/Home/TrackDetails: track overview, student progress + missing courses, all courses. */
+/** A learning track: overview, the student's progress and missing courses, then all its courses. */
 @Component({
   selector: 'app-track-page',
   imports: [FileUrlPipe, CourseGridComponent],
-  styleUrl: './track-page.component.scss',
   template: `
     @if (track(); as t) {
-      <div class="container my-5">
-        <div class="track-overview mb-5">
-          <div class="row align-items-center">
-            <div class="col-lg-6 text-center text-lg-start">
-              <h1 class="display-4 fw-bold text-primary">{{ t.title }}</h1>
-              <p class="lead text-muted"><strong>{{ t.description }}</strong></p>
+      <section class="bf-hero bf-on-deep">
+        <div class="bf-hero-inner bf-track-hero">
+          <div class="bf-hero-copy">
+            <span class="bf-breadcrumb">Learning track</span>
+            <h1 class="bf-display">{{ t.title }}</h1>
+            <p class="bf-hero-lead">{{ t.description }}</p>
+            <div class="bf-hero-stats">
+              <span><strong>{{ t.numOfCourses }}</strong> {{ t.numOfCourses === 1 ? 'course' : 'courses' }}</span>
+              <span><strong>{{ t.numOfEnrollments }}</strong> {{ t.numOfEnrollments === 1 ? 'student' : 'students' }}</span>
             </div>
-            <div class="col-lg-6"><img [src]="t.cover | fileUrl" [alt]="t.title" class="img-fluid rounded shadow-sm" /></div>
           </div>
+          @if (t.cover) {
+            <img class="bf-track-cover" [src]="t.cover | fileUrl" alt="" />
+          }
         </div>
+      </section>
 
+      <div class="bf-page">
         @if (t.coursesStudentDoesNotHave.length) {
-          <section class="courses container p-3 mb-5">
-            <div class="mb-1"><h4>Enroll in this courses now to achive <span class="text-primary">{{ t.title }}</span> track now</h4></div>
-            <div class="progress progress-custom mb-3">
-              <div class="progress-bar progress-bar-striped progress-bar-animated bg-warning" role="progressbar"
-                   [style.width.%]="progress()" [attr.aria-valuenow]="progress()" aria-valuemin="0" aria-valuemax="100">{{ progress() }}%</div>
+          <section class="bf-section" aria-labelledby="track-missing">
+            <div class="bf-section-head"><h2 id="track-missing">Enroll in these courses to complete the track</h2></div>
+            <div class="bf-progress bf-measure">
+              <div class="bf-progress-head"><span>Your progress</span><strong>{{ progress() }}%</strong></div>
+              <div class="bf-track" role="progressbar" [attr.aria-valuenow]="progress()" aria-valuemin="0" aria-valuemax="100"
+                   aria-label="Track progress"><div class="bf-fill" [style.width.%]="progress()"></div></div>
             </div>
             <app-course-grid [courses]="t.coursesStudentDoesNotHave" />
           </section>
         }
 
-        <section class="courses container p-3 mb-5">
-          <div class="mb-4"><h4>Track Courses</h4></div>
-          <app-course-grid [courses]="t.courses" />
+        <section class="bf-section" aria-labelledby="track-courses">
+          <div class="bf-section-head"><h2 id="track-courses">Track courses</h2></div>
+          <app-course-grid [courses]="t.courses" emptyText="This track has no courses yet." />
         </section>
       </div>
     }

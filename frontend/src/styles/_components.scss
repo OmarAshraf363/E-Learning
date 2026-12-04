@@ -536,3 +536,22 @@ a.bf-card:hover,
   line-height: 30px;
   margin-block-end: var(--bf-space-1);
 }
+
+// Stacked form fields
+.bf-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bf-space-4);
+}
+
+.bf-form .form-label {
+  margin-block-end: 6px;
+}
+
+.bf-amber-ink {
+  color: var(--bf-amber-ink);
+}
+
+.bf-account-panel {
+  max-inline-size: 640px;
+}

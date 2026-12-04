@@ -5,11 +5,10 @@
 @use 'styles/base';
 @use 'styles/shell';
 @use 'styles/components';
+@use 'styles/catalog';
 
 // Legacy look, ported from Banha UniverCity/wwwroot/css, still used by pages not redesigned yet.
 @use 'styles/legacy/admin';
 @use 'styles/legacy/instructor';
 @use 'styles/legacy/student';
-@use 'styles/legacy/public-global';
-@use 'styles/legacy/public-home';
 @use 'styles/legacy/community';
