@@ -4,7 +4,7 @@ API جديدة بتحلّ محل مشروع الـ MVC (`Banha UniverCity/`) و�
 
 ## التشغيل محليًا
 
-الـ API في الـ Development بتستخدم **نفس داتابيز الـ MVC المحلية** (`DESKTOP-2MO8HKE\OM` / `BFCAI` بـ Windows Authentication) من `appsettings.Development.json`.
+الـ API في الـ Development بتستخدم **نفس داتابيز الـ MVC المحلية** (السيرفر الافتراضي `.` وداتابيز `BFCAI` بـ Windows Authentication) من `appsettings.Development.json`.
 أول ما تشتغل بتعمل لوحدها:
 1. **تجهيز الداتابيز:** لو الداتابيز معمولة من الـ MVC بتتربط تلقائي (بيتعلّم على الـ Baseline إنه اتنفّذ)، وبعدها بيتنفّذ الـ Migrations الجديدة بس. ولو مش موجودة بتتعمل من الأول.
 2. **الداتا التجريبية (Seeding):** مرة واحدة بس. بتضيف داتا لكل الأجزاء ومش بتغيّر الداتا الموجودة.
@@ -17,11 +17,8 @@ dotnet run --project src/BFCAI.Api --launch-profile http
 dotnet test
 ```
 
-**لو اسم السيرفر عندك مختلف** غيّر `ConnectionStrings:DefaultConnection` في `appsettings.Development.json`، أو من غير ما تعدّل الملف:
-
-```bash
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Data Source=.;Initial Catalog=BFCAI;Integrated Security=True;TrustServerCertificate=True" --project src/BFCAI.Api
-```
+**لو اسم السيرفر عندك مختلف** غيّر `Data Source` في `ConnectionStrings:DefaultConnection` جوه `appsettings.Development.json`.
+اعرف الاسم بـ `Get-Service -Name "MSSQL*"`: لو `MSSQLSERVER` يبقى `.`، ولو `MSSQL$SQLEXPRESS` يبقى `.\\SQLEXPRESS` (في JSON الـ `\` بتتكتب مرتين).
 
 **بـ Docker بدل SQL Server المحلي:** شغّل `docker compose up -d`، وبعدين:
 
