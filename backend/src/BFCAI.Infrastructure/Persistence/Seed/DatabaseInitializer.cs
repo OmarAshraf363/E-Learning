@@ -1,3 +1,4 @@
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -25,16 +26,38 @@ public static class DatabaseInitializer
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(DatabaseInitializer));
 
-        if (migrate)
+        var target = Describe(db.Database.GetConnectionString());
+        logger.LogInformation("Database: {Target}", target);
+
+        try
         {
-            if (await db.Database.CanConnectAsync() && await AttachLegacyDatabaseAsync(db))
-                logger.LogInformation("Existing MVC database found: marked the Baseline migration as applied.");
-            await db.Database.MigrateAsync();
-            logger.LogInformation("Database is up to date.");
+            if (migrate)
+            {
+                if (await db.Database.CanConnectAsync() && await AttachLegacyDatabaseAsync(db))
+                    logger.LogInformation("Existing MVC database found: marked the Baseline migration as applied.");
+                await db.Database.MigrateAsync();
+                logger.LogInformation("Database is up to date.");
+            }
+        }
+        catch (SqlException ex)
+        {
+            throw new InvalidOperationException(
+                $"Can't connect to the database ({target}): {ex.Message} " +
+                "Check ConnectionStrings:DefaultConnection in appsettings.Development.json, and make sure no environment variable " +
+                "'ConnectionStrings__DefaultConnection' or user secret overrides it.", ex);
         }
 
         if (seed)
             await new DemoDataSeeder(scope.ServiceProvider, logger).SeedAsync();
+    }
+
+    /// <summary>"server / database (Windows login | SQL login 'x')" — never the password.</summary>
+    private static string Describe(string? connectionString)
+    {
+        if (string.IsNullOrWhiteSpace(connectionString)) return "no connection string configured";
+        var b = new SqlConnectionStringBuilder(connectionString);
+        var login = b.IntegratedSecurity ? "Windows login" : $"SQL login '{b.UserID}'";
+        return $"server '{b.DataSource}', database '{b.InitialCatalog}', {login}";
     }
 
     /// <summary>Same as docs/database/attach-existing-database.sql, but only when the MVC tables exist.</summary>
