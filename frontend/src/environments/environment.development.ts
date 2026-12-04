@@ -1,6 +1,6 @@
 /** Development settings (used by `ng serve`). */
 export const environment = {
   production: false,
-  apiUrl: 'http://localhost:5151/api',
-  fileBaseUrl: 'http://localhost:5151',
+  apiUrl: 'https://localhost:44391/api',
+  fileBaseUrl: 'https://localhost:44391',
 };
