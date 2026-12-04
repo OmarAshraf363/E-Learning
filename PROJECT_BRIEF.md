@@ -43,10 +43,13 @@
 ## التشغيل
 اتبع [`backend/README.md`](backend/README.md) و [`frontend/README.md`](frontend/README.md).
 
-**الأدمن الافتراضي:** `Admin@gmail.com` / `Admin@123`
+**حسابات التجربة (من الـ Seeding، الباسورد للكل `Bfcai@123`):** `admin@bfcai.com` و `instructor@bfcai.com` و `student@bfcai.com`. التفاصيل في [`backend/README.md`](backend/README.md).
+الـ API في الـ Development بتتربط بداتابيز الـ MVC المحلية وبتجهّزها لوحدها.
+
+**الأدمن القديم:** `Admin@gmail.com` / `Admin@123`
 
 ## الجودة
-- **API:** 75 Integration test و 3 Unit tests، والـ Build من غير أي Warning.
+- **API:** 76 Integration test و 3 Unit tests، والـ Build من غير أي Warning.
 - **Frontend:** Unit tests بـ Vitest.
 - **E2E:** 7 سيناريوهات على المتصفح، والـ API الحقيقية، و SQL Server.
 

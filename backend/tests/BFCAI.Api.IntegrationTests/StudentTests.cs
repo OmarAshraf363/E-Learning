@@ -185,8 +185,8 @@ public class StudentTests(ApiFactory factory) : IClassFixture<ApiFactory>
         await s.Instructor.PostAsJsonAsync($"/api/instructor/exams/{exam.Id}/questions",
             new QuestionRequest("Even numbers?", [new("2", true), new("4", true), new("5", false)]));
 
-        var list = await s.Student.GetFromJsonAsync<List<StudentExamRowDto>>($"/api/student/courses/{s.CourseId}/exams");
-        Assert.Equal(["Midterm", "Final"], list!.Select(e => e.Title)); // section quizzes are not listed here
+        var list = (await s.Student.GetFromJsonAsync<List<StudentExamRowDto>>($"/api/student/courses/{s.CourseId}/exams"))!;
+        Assert.Equal(["Midterm", "Final"], list.Select(e => e.Title)); // section quizzes are not listed here
         Assert.False(list.Single(e => e.Id == later!.Id).IsOpen);
         Assert.Equal(HttpStatusCode.BadRequest, (await s.Student.GetAsync($"/api/student/exams/{later!.Id}")).StatusCode);
 

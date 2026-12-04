@@ -16,6 +16,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Sample lesson video used by the demo data seeder -->
+    <EmbeddedResource Include="Persistence\Seed\lesson.webm" LogicalName="BFCAI.Seed.lesson.webm" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\BFCAI.Application\BFCAI.Application.csproj" />
   </ItemGroup>
 

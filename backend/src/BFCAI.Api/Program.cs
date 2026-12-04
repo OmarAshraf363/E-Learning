@@ -4,6 +4,7 @@ using BFCAI.Application;
 using BFCAI.Application.Common.Interfaces;
 using BFCAI.Infrastructure;
 using BFCAI.Infrastructure.Identity;
+using BFCAI.Infrastructure.Persistence.Seed;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
@@ -53,6 +54,9 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
     policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod()));
 
 var app = builder.Build();
+
+// Create/update the database and add the demo data (settings "Database:*", on in Development).
+await DatabaseInitializer.InitializeAsync(app.Services, app.Configuration);
 
 app.UseExceptionHandler();
 

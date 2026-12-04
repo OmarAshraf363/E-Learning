@@ -21,6 +21,8 @@ public class ApiFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Development");
         builder.UseSetting("Jwt:Key", "integration-tests-key-0123456789-abcdefghijklmnop");
+        builder.UseSetting("Database:MigrateOnStartup", "false"); // tests use SQLite + EnsureCreated
+        builder.UseSetting("Database:SeedDemoData", "false");
         builder.UseSetting("Storage:RootPath", Path.Combine(Path.GetTempPath(), "bfcai-tests-storage"));
 
         builder.ConfigureServices(services =>
