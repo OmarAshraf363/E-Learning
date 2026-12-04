@@ -1249,6 +1249,34 @@ namespace BFCAI.Infrastructure.Persistence.Migrations
                     b.ToTable("StudentCourseProgress");
                 });
 
+            modelBuilder.Entity("BFCAI.Domain.Entities.StudentVideoProgress", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CompletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CourseVideoID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("StudentId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseVideoID");
+
+                    b.HasIndex("StudentId", "CourseVideoID")
+                        .IsUnique();
+
+                    b.ToTable("StudentVideoProgresses");
+                });
+
             modelBuilder.Entity("BFCAI.Domain.Entities.TopicCovered", b =>
                 {
                     b.Property<int>("TopicCoveredID")
@@ -2085,6 +2113,25 @@ namespace BFCAI.Infrastructure.Persistence.Migrations
                     b.Navigation("Student");
                 });
 
+            modelBuilder.Entity("BFCAI.Domain.Entities.StudentVideoProgress", b =>
+                {
+                    b.HasOne("BFCAI.Domain.Entities.CourseVideo", "CourseVideo")
+                        .WithMany("Progresses")
+                        .HasForeignKey("CourseVideoID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BFCAI.Domain.Entities.ApplicationUser", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CourseVideo");
+
+                    b.Navigation("Student");
+                });
+
             modelBuilder.Entity("BFCAI.Domain.Entities.TopicCovered", b =>
                 {
                     b.HasOne("BFCAI.Domain.Entities.Course", "Course")
@@ -2228,6 +2275,11 @@ namespace BFCAI.Infrastructure.Persistence.Migrations
                     b.Navigation("Exams");
 
                     b.Navigation("Feedbacks");
+                });
+
+            modelBuilder.Entity("BFCAI.Domain.Entities.CourseVideo", b =>
+                {
+                    b.Navigation("Progresses");
                 });
 
             modelBuilder.Entity("BFCAI.Domain.Entities.Department", b =>

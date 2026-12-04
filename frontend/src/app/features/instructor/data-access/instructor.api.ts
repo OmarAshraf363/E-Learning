@@ -5,7 +5,7 @@ import { PagedResult } from '../../../core/models/paged-result';
 import { CourseFormValue, CourseRequest } from '../../../shared/course-form/course-form.models';
 import {
   Assignment, Choice, CourseCurriculum, SectionDeleteSummary, CourseStudent, CurriculumExam, CurriculumReference, CurriculumSection, CurriculumVideo,
-  Exam, ExamQuestions, ExamRow, InstructorCourseRow, InstructorDashboard, Option, Question, SectionAssignments, Submission,
+  Exam, ExamQuestions, ExamRow, InstructorCourseRow, InstructorDashboard, Option, Question, SectionAssignments, Submission, ExamResultRow,
 } from './instructor.models';
 
 /** All instructor-area endpoints (/api/instructor/...). Ownership is checked by the API. */
@@ -68,6 +68,9 @@ export class InstructorApi {
   updateAssignment = (id: number, body: AssignmentBody): Observable<Assignment> => this.api.putForm(`instructor/assignments/${id}`, body);
   deleteAssignment = (id: number): Observable<void> => this.api.delete(`instructor/assignments/${id}`);
   submissions = (id: number): Observable<Submission[]> => this.api.get(`instructor/assignments/${id}/submissions`);
+  gradeSubmission = (id: number, body: { grade: number; feedback: string | null }): Observable<Submission> =>
+    this.api.put(`instructor/submissions/${id}/grade`, body);
+  examResults = (id: number): Observable<ExamResultRow[]> => this.api.get(`instructor/exams/${id}/results`);
 
   // Students
   students = (courseId: number): Observable<CourseStudent[]> => this.api.get(`instructor/courses/${courseId}/students`);

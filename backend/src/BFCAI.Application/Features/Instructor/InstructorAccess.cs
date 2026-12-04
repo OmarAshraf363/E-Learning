@@ -40,4 +40,11 @@ public class InstructorAccess(IUnitOfWork unitOfWork, ICurrentUser currentUser)
         if (exam.InstructorId != instructorId && exam.CourseInstructor != instructorId)
             throw new ForbiddenException();
     }
+
+    /// <summary>Second plan: like a curriculum section, an exam / quiz students already took can't be deleted.</summary>
+    public async Task EnsureExamHasNoSubmissionsAsync(int examId)
+    {
+        if (await unitOfWork.Repository<ExamSubmission>().AnyAsync(s => s.ExamID == examId))
+            throw new BadRequestException("This exam can't be deleted because students already took it.");
+    }
 }

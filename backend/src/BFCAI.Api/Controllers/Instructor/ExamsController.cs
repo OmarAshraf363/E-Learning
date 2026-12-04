@@ -19,6 +19,8 @@ public class ExamsController(IExamService service) : InstructorControllerBase
         return NoContent();
     }
 
+    /// <summary>Second plan: the students' scores in this exam / quiz.</summary>
+    [HttpGet("exams/{id:int}/results")] public Task<List<ExamResultRowDto>> Results(int id) => service.GetResultsAsync(id);
     [HttpGet("exams/{id:int}/questions")] public Task<ExamQuestionsDto> Questions(int id) => service.GetQuestionsAsync(id);
     [HttpPost("exams/{id:int}/questions")] public Task<QuestionDto> AddQuestion(int id, QuestionRequest request) => service.AddQuestionAsync(id, request);
     [HttpGet("questions/{id:int}")] public Task<QuestionDto> GetQuestion(int id) => service.GetQuestionAsync(id);

@@ -10,7 +10,10 @@ import { FileUrlPipe } from '../../../shared/pipes/file-url.pipe';
 import { AssignmentBody, InstructorApi } from '../data-access/instructor.api';
 import { Assignment, SectionAssignments, Submission } from '../data-access/instructor.models';
 
-/** Legacy Instructor/Assinment/Index (+ details, submissions and upsert modals). ?courseId= selects the course. */
+/**
+ * Legacy Instructor/Assinment/Index (+ details, submissions and upsert modals). ?courseId= selects the course.
+ * Second plan: late solutions are flagged and each solution is graded out of 100 with a comment.
+ */
 @Component({
   selector: 'app-assignments-page',
   imports: [DatePipe, FileUrlPipe],
@@ -47,6 +50,21 @@ export class AssignmentsPageComponent {
   openDetails(assignment: Assignment): void {
     this.selected.set(assignment);
     this.modal.open(this.detailsTpl(), { centered: true });
+  }
+
+  isFile(s: Submission): boolean {
+    return s.content.startsWith('/submissions/');
+  }
+
+  async grade(s: Submission, grade: string, feedback: string): Promise<void> {
+    const value = Number(grade);
+    if (grade === '' || !Number.isInteger(value) || value < 0 || value > 100) {
+      this.notify.error('The grade must be a whole number from 0 to 100.');
+      return;
+    }
+    const saved = await firstValueFrom(this.api.gradeSubmission(s.id, { grade: value, feedback: feedback.trim() || null }));
+    this.submissions.update((list) => list.map((x) => (x.id === saved.id ? saved : x)));
+    this.notify.success('Grade saved.');
   }
 
   openSubmissions(assignment: Assignment): void {

@@ -315,6 +315,7 @@ public class CurriculumService(IUnitOfWork unitOfWork, InstructorAccess access, 
     public async Task DeleteQuizAsync(int examId)
     {
         await access.EnsureOwnsExamAsync(examId);
+        await access.EnsureExamHasNoSubmissionsAsync(examId);
         var exam = (await unitOfWork.Repository<Exam>().GetOneAsync(e => e.ExamID == examId, tracked: true))!;
         unitOfWork.Repository<Exam>().Delete(exam);
         await unitOfWork.SaveChangesAsync();

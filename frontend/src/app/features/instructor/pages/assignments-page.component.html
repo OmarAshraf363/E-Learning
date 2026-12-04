@@ -73,19 +73,31 @@
   </div>
   <div class="modal-body">
     <table class="table table-bordered table-striped align-middle shadow-sm">
-      <thead class="table-dark"><tr><th>#</th><th>Student Name</th><th>Date</th><th>Soloution</th><th>Rate</th><th>Ferdback</th></tr></thead>
+      <thead class="table-dark"><tr><th>#</th><th>Student Name</th><th>Date</th><th>Soloution</th><th>Grade (/100)</th><th>Ferdback</th><th></th></tr></thead>
       <tbody>
         @for (s of submissions(); track s.id) {
           <tr>
             <td>{{ s.id }}</td>
             <td>{{ s.studentName ?? '—' }}</td>
-            <td>{{ s.submissionDate | date: 'yyyy-MM-dd HH:mm' }}</td>
-            <td><a [href]="s.content | fileUrl" target="_blank">solution</a></td>
-            <td>{{ s.grade ?? '—' }}</td>
-            <td>{{ s.feedback }}</td>
+            <td>
+              {{ s.submissionDate | date: 'yyyy-MM-dd HH:mm' }}
+              @if (s.isLate) { <span class="badge bg-warning text-dark ms-1">Late</span> }
+            </td>
+            <td>
+              <a [href]="isFile(s) ? (s.content | fileUrl) : s.content" target="_blank">
+                <i class="fas" [class.fa-file]="isFile(s)" [class.fa-link]="!isFile(s)"></i> solution
+              </a>
+            </td>
+            <td style="width: 110px">
+              <input #gradeInput type="number" min="0" max="100" class="form-control form-control-sm" [value]="s.grade ?? ''" [attr.aria-label]="'Grade for ' + (s.studentName ?? s.id)" />
+            </td>
+            <td>
+              <input #comment type="text" class="form-control form-control-sm" [value]="s.feedback ?? ''" placeholder="Comment" [attr.aria-label]="'Comment for ' + (s.studentName ?? s.id)" />
+            </td>
+            <td><button type="button" class="btn btn-sm btn-success" (click)="grade(s, gradeInput.value, comment.value)">{{ s.grade === null ? 'Grade' : 'Update' }}</button></td>
           </tr>
         } @empty {
-          <tr><td colspan="6">No found any submitions</td></tr>
+          <tr><td colspan="7">No found any submitions</td></tr>
         }
       </tbody>
     </table>

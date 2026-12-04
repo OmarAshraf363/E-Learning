@@ -13,17 +13,20 @@ public interface IStudentService
     Task<List<MyCourseDto>> GetMyCoursesAsync();
     Task<CoursePlayerDto> GetCoursePlayerAsync(int courseId);
     Task<SectionContentDto> GetSectionContentAsync(int sectionId);
-    Task<List<QuizQuestionDto>> GetSectionQuizAsync(int sectionId);
     Task<QuickAccessDto> GetQuickAccessAsync(int courseId);
     Task<int> AddFeedbackAsync(FeedbackRequest request);
     Task UpdateFeedbackAsync(int id, FeedbackRequest request);
     Task DeleteFeedbackAsync(int id);
     Task SubmitAssignmentAsync(int assignmentId, SubmitAssignmentRequest request);
+    /// <summary>Second plan: the student watched the video to the end; returns the new course progress.</summary>
+    Task<CourseProgressDto> CompleteVideoAsync(int videoId);
 }
 
-public class StudentService(IUnitOfWork unitOfWork, ICurrentUser currentUser, ICatalogService catalog) : IStudentService
+public class StudentService(IUnitOfWork unitOfWork, StudentAccess access, ICatalogService catalog, IFileStorage files) : IStudentService
 {
-    private string Me => currentUser.RequiredUserId;
+    private const string SubmissionsFolder = "submissions";
+
+    private string Me => access.StudentId;
 
     public async Task<StudentDashboardDto> GetDashboardAsync()
     {
@@ -58,65 +61,73 @@ public class StudentService(IUnitOfWork unitOfWork, ICurrentUser currentUser, IC
         return new StudentDashboardDto(courses, schedule, feedbacks, await catalog.GetRecommendationsAsync(me), posts, communities);
     }
 
-    /// <summary>Technical fix: legacy loaded every student's progress rows (ViewBag.prog).</summary>
-    public Task<List<MyCourseDto>> GetMyCoursesAsync()
+    /// <summary>
+    /// Technical fix: legacy loaded every student's progress rows (ViewBag.prog).
+    /// Second plan: the progress is calculated from the videos the student watched to the end.
+    /// </summary>
+    public async Task<List<MyCourseDto>> GetMyCoursesAsync()
     {
         var me = Me;
-        return unitOfWork.Repository<Enrollment>().SelectAsync(
-            e => new MyCourseDto(e.Course!.CourseID, e.Course.CourseName, FilePaths.Cover(e.Course.ImgCover),
-                e.Course.Instructor != null ? e.Course.Instructor.FullName : null, e.Course.Rate,
-                e.Course.StudentCourseProgresses.Where(p => p.StudentId == me).Select(p => p.ProgressPercentage).FirstOrDefault()),
+        var rows = await unitOfWork.Repository<Enrollment>().SelectAsync(
+            e => new
+            {
+                e.Course!.CourseID, e.Course.CourseName, e.Course.ImgCover, e.Course.Rate,
+                InstructorName = e.Course.Instructor != null ? e.Course.Instructor.FullName : null,
+                Total = e.Course.CourseVideos.Count(v => v.CourseCurriculumID != null),
+                Watched = e.Course.CourseVideos.Count(v => v.CourseCurriculumID != null && v.Progresses.Any(p => p.StudentId == me)),
+            },
             e => e.StudentId == me && e.Course != null);
+
+        return rows.Select(r => new MyCourseDto(r.CourseID, r.CourseName, FilePaths.Cover(r.ImgCover), r.InstructorName, r.Rate,
+            CourseProgress.Percent(r.Watched, r.Total))).ToList();
     }
 
     public async Task<CoursePlayerDto> GetCoursePlayerAsync(int courseId)
     {
-        await EnsureEnrolledAsync(courseId);
+        await access.EnsureEnrolledAsync(courseId);
         var me = Me;
-        return (await unitOfWork.Repository<Course>().SelectOneAsync(c => c.CourseID == courseId, c => new CoursePlayerDto(
+        var player = (await unitOfWork.Repository<Course>().SelectOneAsync(c => c.CourseID == courseId, c => new CoursePlayerDto(
             c.CourseID, c.CourseName,
             c.CourseCurricula.OrderBy(s => s.SortOrder).ThenBy(s => s.CourseCurriculumID).Select(s => new SectionLinkDto(s.CourseCurriculumID, s.Title)).ToList(),
             c.Feedbacks.OrderByDescending(f => f.FeedbackDate).Select(f => new CourseFeedbackDto(f.FeedbackID, f.ProviderUser!.FullName,
-                f.ProviderUser.Picture, f.FeedbackDate, f.Rating, f.Content, f.ProviderUserId == me)).ToList())))!;
+                f.ProviderUser.Picture, f.FeedbackDate, f.Rating, f.Content, f.ProviderUserId == me)).ToList(),
+            0)))!;
+        return player with { ProgressPercentage = await GetProgressAsync(courseId) };
     }
 
     public async Task<SectionContentDto> GetSectionContentAsync(int sectionId)
     {
-        await EnsureEnrolledInSectionAsync(sectionId);
+        await access.EnsureEnrolledInSectionAsync(sectionId);
         var me = Me;
         return (await unitOfWork.Repository<CourseCurriculum>().SelectOneAsync(s => s.CourseCurriculumID == sectionId, s => new SectionContentDto(
             s.CourseCurriculumID, s.Title, s.Content,
-            s.CourseVideos.Select(v => new PlayerVideoDto(v.CourseVideoID, v.VideoTitle, v.VideoURL)).ToList(),
+            s.CourseVideos.Select(v => new PlayerVideoDto(v.CourseVideoID, v.VideoTitle, v.VideoURL, v.Progresses.Any(p => p.StudentId == me))).ToList(),
             s.CourseResources.Select(r => new PlayerResourceDto(r.CourseResourceID, r.ResourceTitle, r.ResourceURL)).ToList(),
             // Technical fix: legacy marked an assignment "Submitted" when ANY student had submitted it.
-            s.Assignments.Select(a => new PlayerAssignmentDto(a.AssignmentID, a.Title, a.Content, a.DeadLine,
-                a.Submissions.Any(x => x.ApplicationUserID == me))).ToList(),
+            s.Assignments.Select(a => PlayerAssignmentDto.Of(a.AssignmentID, a.Title, a.Content, a.DeadLine,
+                a.Submissions.Where(x => x.ApplicationUserID == me)
+                    .Select(x => new MySubmissionDto(x.Content, x.Content.StartsWith("/" + SubmissionsFolder + "/"), x.SubmissionDate,
+                        x.SubmissionDate > x.Assignment!.DeadLine, x.Grade, x.Feedback))
+                    .ToList())).ToList(),
             s.Feedbacks.Select(f => new CourseFeedbackDto(f.FeedbackID, f.ProviderUser!.UserName, f.ProviderUser.Picture,
                 f.FeedbackDate, f.Rating, f.Content, f.ProviderUserId == me)).ToList(),
             s.Exams.Any())))!;
     }
 
-    /// <summary>Legacy GetQuestions(curriculumId): questions + choice texts of the section's quiz.</summary>
-    public async Task<List<QuizQuestionDto>> GetSectionQuizAsync(int sectionId)
-    {
-        await EnsureEnrolledInSectionAsync(sectionId);
-        var examId = await unitOfWork.Repository<Exam>().SelectOneAsync(e => e.CurriculumId == sectionId, e => (int?)e.ExamID)
-                     ?? throw new NotFoundException("Exam not found");
-        return await unitOfWork.Repository<Question>().SelectAsync(
-            q => new QuizQuestionDto(q.QuestionText, q.Choices.Select(c => c.ChoiceText).ToList()), q => q.ExamID == examId);
-    }
-
     public async Task<QuickAccessDto> GetQuickAccessAsync(int courseId)
     {
-        await EnsureEnrolledAsync(courseId);
+        await access.EnsureEnrolledAsync(courseId);
         var me = Me;
         return (await unitOfWork.Repository<Course>().SelectOneAsync(c => c.CourseID == courseId, c => new QuickAccessDto(
             c.CourseID, c.CourseName,
             c.CourseCurricula.OrderBy(s => s.SortOrder).ThenBy(s => s.CourseCurriculumID).Select(s => new QuickAccessSectionDto(s.Title, s.Content,
-                s.CourseVideos.Select(v => new PlayerVideoDto(v.CourseVideoID, v.VideoTitle, v.VideoURL)).ToList(),
+                s.CourseVideos.Select(v => new PlayerVideoDto(v.CourseVideoID, v.VideoTitle, v.VideoURL, v.Progresses.Any(p => p.StudentId == me))).ToList(),
                 s.CourseResources.Select(r => new PlayerResourceDto(r.CourseResourceID, r.ResourceTitle, r.ResourceURL)).ToList(),
-                s.Assignments.Select(a => new PlayerAssignmentDto(a.AssignmentID, a.Title, a.Content, a.DeadLine,
-                    a.Submissions.Any(x => x.ApplicationUserID == me))).ToList())).ToList())))!;
+                s.Assignments.Select(a => PlayerAssignmentDto.Of(a.AssignmentID, a.Title, a.Content, a.DeadLine,
+                    a.Submissions.Where(x => x.ApplicationUserID == me)
+                        .Select(x => new MySubmissionDto(x.Content, x.Content.StartsWith("/" + SubmissionsFolder + "/"), x.SubmissionDate,
+                            x.SubmissionDate > x.Assignment!.DeadLine, x.Grade, x.Feedback))
+                        .ToList())).ToList())).ToList())))!;
     }
 
     public async Task<int> AddFeedbackAsync(FeedbackRequest request)
@@ -156,52 +167,93 @@ public class StudentService(IUnitOfWork unitOfWork, ICurrentUser currentUser, IC
     }
 
     /// <summary>
-    /// Legacy StudentAssinmentController.UploadSoluation: one submission per student and assignment.
-    /// (The legacy form posted to a controller that did not have this action, so it never worked.)
+    /// Legacy StudentAssinmentController.UploadSoluation (the legacy form posted to a controller that did
+    /// not have this action, so it never worked). Second plan:
+    ///  - the solution is a file or a link;
+    ///  - a late solution is accepted (shown as late, nothing is stored for it);
+    ///  - the student can replace the solution until the instructor grades it.
     /// </summary>
     public async Task SubmitAssignmentAsync(int assignmentId, SubmitAssignmentRequest request)
     {
         var sectionId = await unitOfWork.Repository<Assignment>().SelectOneAsync(a => a.AssignmentID == assignmentId, a => (int?)a.CourseCurriculumID)
                         ?? throw new NotFoundException(nameof(Assignment), assignmentId);
-        await EnsureEnrolledInSectionAsync(sectionId);
+        await access.EnsureEnrolledInSectionAsync(sectionId);
 
         var me = Me;
-        if (await unitOfWork.Repository<AssignmentSubmission>().AnyAsync(s => s.AssignmentID == assignmentId && s.ApplicationUserID == me))
-            throw new BadRequestException("You have already submitted this assignment.");
+        var submissions = unitOfWork.Repository<AssignmentSubmission>();
+        var submission = await submissions.GetOneAsync(s => s.AssignmentID == assignmentId && s.ApplicationUserID == me, tracked: true);
+        if (submission?.Grade is not null)
+            throw new BadRequestException("Your solution has already been graded, so it can't be changed.");
 
-        await unitOfWork.Repository<AssignmentSubmission>().AddAsync(new AssignmentSubmission
+        var content = request.File is null
+            ? request.Link!.Trim()
+            : $"/{SubmissionsFolder}/{await files.SaveAsync(request.File, SubmissionsFolder, $"{Guid.NewGuid()}{request.File.Extension}")}";
+
+        var oldFile = submission?.Content;
+        if (submission is null)
         {
-            AssignmentID = assignmentId,
-            ApplicationUserID = me,
-            SubmissionDate = DateTime.Now,
-            Content = request.Content,
-        });
+            submission = new AssignmentSubmission { AssignmentID = assignmentId, ApplicationUserID = me };
+            await submissions.AddAsync(submission);
+        }
+        submission.Content = content;
+        submission.SubmissionDate = DateTime.Now;
         await unitOfWork.SaveChangesAsync();
+
+        // The replaced solution file is deleted.
+        if (oldFile is not null && oldFile != content && oldFile.StartsWith($"/{SubmissionsFolder}/"))
+            await files.DeleteAsync(oldFile);
+    }
+
+    public async Task<CourseProgressDto> CompleteVideoAsync(int videoId)
+    {
+        var video = await unitOfWork.Repository<CourseVideo>().SelectOneAsync(v => v.CourseVideoID == videoId,
+                        v => new { v.CourseID, v.CourseCurriculumID })
+                    ?? throw new NotFoundException(nameof(CourseVideo), videoId);
+        await access.EnsureEnrolledAsync(video.CourseID);
+
+        var me = Me;
+        var watched = unitOfWork.Repository<StudentVideoProgress>();
+        if (!await watched.AnyAsync(p => p.StudentId == me && p.CourseVideoID == videoId))
+        {
+            await watched.AddAsync(new StudentVideoProgress { StudentId = me, CourseVideoID = videoId, CompletedAt = DateTime.Now });
+            await unitOfWork.SaveChangesAsync();
+        }
+
+        var percent = await GetProgressAsync(video.CourseID);
+
+        // Also kept in the legacy StudentCourseProgress table (the old MVC reads it).
+        var progresses = unitOfWork.Repository<StudentCourseProgress>();
+        var row = await progresses.GetOneAsync(p => p.StudentId == me && p.CourseId == video.CourseID, tracked: true);
+        if (row is null)
+        {
+            row = new StudentCourseProgress { StudentId = me, CourseId = video.CourseID };
+            await progresses.AddAsync(row);
+        }
+        row.ProgressPercentage = percent;
+        row.LastUpdated = DateTime.Now;
+        await unitOfWork.SaveChangesAsync();
+
+        return new CourseProgressDto(video.CourseID, percent);
     }
 
     // ---------------------------------------------------------------- helpers
 
-    /// <summary>Technical / security fix: legacy opened any course's paid content without checking the enrollment.</summary>
-    private async Task EnsureEnrolledAsync(int courseId)
+    /// <summary>Videos of the course's sections watched to the end ÷ all of them.</summary>
+    private async Task<decimal> GetProgressAsync(int courseId)
     {
-        if (!await unitOfWork.Repository<Course>().AnyAsync(c => c.CourseID == courseId))
-            throw new NotFoundException(nameof(Course), courseId);
         var me = Me;
-        if (!await unitOfWork.Repository<Enrollment>().AnyAsync(e => e.CourseID == courseId && e.StudentId == me))
-            throw new ForbiddenException("You are not enrolled in this course.");
-    }
-
-    private async Task EnsureEnrolledInSectionAsync(int sectionId)
-    {
-        var courseId = await unitOfWork.Repository<CourseCurriculum>().SelectOneAsync(s => s.CourseCurriculumID == sectionId, s => (int?)s.CourseID)
-                       ?? throw new NotFoundException("Curriculum", sectionId);
-        await EnsureEnrolledAsync(courseId);
+        var counts = await unitOfWork.Repository<Course>().SelectOneAsync(c => c.CourseID == courseId, c => new
+        {
+            Total = c.CourseVideos.Count(v => v.CourseCurriculumID != null),
+            Watched = c.CourseVideos.Count(v => v.CourseCurriculumID != null && v.Progresses.Any(p => p.StudentId == me)),
+        });
+        return counts is null ? 0 : CourseProgress.Percent(counts.Watched, counts.Total);
     }
 
     private async Task EnsureFeedbackTargetAsync(FeedbackRequest request)
     {
-        if (request.CourseId is { } courseId) await EnsureEnrolledAsync(courseId);
-        if (request.CourseCurriculumId is { } sectionId) await EnsureEnrolledInSectionAsync(sectionId);
+        if (request.CourseId is { } courseId) await access.EnsureEnrolledAsync(courseId);
+        if (request.CourseCurriculumId is { } sectionId) await access.EnsureEnrolledInSectionAsync(sectionId);
     }
 
     private async Task<Feedback> GetOwnFeedbackAsync(int id)

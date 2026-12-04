@@ -41,6 +41,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<Track> Track => Set<Track>();
     public DbSet<Feedback> Feedback => Set<Feedback>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<StudentVideoProgress> StudentVideoProgresses => Set<StudentVideoProgress>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

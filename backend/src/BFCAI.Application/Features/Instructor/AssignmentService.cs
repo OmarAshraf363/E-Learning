@@ -9,7 +9,16 @@ namespace BFCAI.Application.Features.Instructor;
 
 public record AssignmentDto(int Id, int CurriculumId, string Title, string Description, DateTime DeadLine, string Content);
 public record SectionAssignmentsDto(int Id, string Title, List<AssignmentDto> Assignments);
-public record SubmissionDto(int Id, string? StudentName, DateTime SubmissionDate, string Content, int? Grade, string Feedback);
+/// <summary>IsLate = submitted after the deadline (second plan: accepted and shown as late).</summary>
+public record SubmissionDto(int Id, string? StudentName, DateTime SubmissionDate, string Content, int? Grade, string Feedback, bool IsLate);
+
+/// <summary>Second plan: the instructor grades a solution out of 100 with a comment.</summary>
+public record GradeSubmissionRequest(int Grade, string? Feedback);
+
+public class GradeSubmissionRequestValidator : AbstractValidator<GradeSubmissionRequest>
+{
+    public GradeSubmissionRequestValidator() => RuleFor(x => x.Grade).InclusiveBetween(0, 100);
+}
 
 /// <summary>File (Content) is required on create, optional on edit.</summary>
 public record AssignmentRequest(string Title, string? Description, DateTime? DeadLine, FileUpload? Content);
@@ -36,6 +45,7 @@ public interface IAssignmentService
     Task<AssignmentDto> UpdateAsync(int id, AssignmentRequest request);
     Task DeleteAsync(int id);
     Task<List<SubmissionDto>> GetSubmissionsAsync(int id);
+    Task<SubmissionDto> GradeAsync(int submissionId, GradeSubmissionRequest request);
 }
 
 public class AssignmentService(IUnitOfWork unitOfWork, InstructorAccess access, IFileStorage files) : IAssignmentService
@@ -95,10 +105,15 @@ public class AssignmentService(IUnitOfWork unitOfWork, InstructorAccess access, 
         return ToDto(assignment);
     }
 
-    /// <summary>Technical fix: the legacy path combination never found the file, so it was never deleted.</summary>
+    /// <summary>
+    /// Technical fix: the legacy path combination never found the file, so it was never deleted.
+    /// Second plan: like a curriculum section, an assignment with student solutions can't be deleted.
+    /// </summary>
     public async Task DeleteAsync(int id)
     {
         var assignment = await GetOwnedAsync(id, tracked: true);
+        if (await unitOfWork.Repository<AssignmentSubmission>().AnyAsync(s => s.AssignmentID == id))
+            throw new BadRequestException("This assignment can't be deleted because students submitted solutions to it.");
         Assignments.Delete(assignment);
         await unitOfWork.SaveChangesAsync();
         await files.DeleteAsync(assignment.Content);
@@ -108,10 +123,26 @@ public class AssignmentService(IUnitOfWork unitOfWork, InstructorAccess access, 
     {
         await GetOwnedAsync(id);
         return await unitOfWork.Repository<AssignmentSubmission>().SelectAsync(
-            s => new SubmissionDto(s.AssignmentSubmissionID, s.ApplicationUser != null ? s.ApplicationUser.FullName : null,
-                s.SubmissionDate, s.Content, s.Grade, s.Feedback),
-            s => s.AssignmentID == id);
+            Projection, s => s.AssignmentID == id, q => q.OrderBy(s => s.SubmissionDate));
     }
+
+    /// <summary>Second plan: grade (0-100) + comment; the instructor can change the grade later. A graded solution is locked for the student.</summary>
+    public async Task<SubmissionDto> GradeAsync(int submissionId, GradeSubmissionRequest request)
+    {
+        var submissions = unitOfWork.Repository<AssignmentSubmission>();
+        var submission = await submissions.GetOneAsync(s => s.AssignmentSubmissionID == submissionId, tracked: true)
+                         ?? throw new NotFoundException("Submission", submissionId);
+        await GetOwnedAsync(submission.AssignmentID); // the assignment must be in one of my courses
+
+        submission.Grade = request.Grade;
+        submission.Feedback = request.Feedback?.Trim() ?? string.Empty;
+        await unitOfWork.SaveChangesAsync();
+        return (await submissions.SelectOneAsync(s => s.AssignmentSubmissionID == submissionId, Projection))!;
+    }
+
+    private static readonly System.Linq.Expressions.Expression<Func<AssignmentSubmission, SubmissionDto>> Projection =
+        s => new SubmissionDto(s.AssignmentSubmissionID, s.ApplicationUser != null ? s.ApplicationUser.FullName : null,
+            s.SubmissionDate, s.Content, s.Grade, s.Feedback, s.SubmissionDate > s.Assignment!.DeadLine);
 
     /// <summary>Legacy AssinmentService: wwwroot/assignments/{guid}_{name}, stored as "/assignments/...".</summary>
     private async Task<string> SaveFileAsync(FileUpload file)

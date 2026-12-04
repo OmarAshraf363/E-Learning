@@ -93,3 +93,17 @@ public class FeedbackConfiguration : IEntityTypeConfiguration<Feedback>
             .HasForeignKey(f => f.CourseId);
     }
 }
+
+/// <summary>Second plan: videos watched to the end (one row per student and video).</summary>
+public class StudentVideoProgressConfiguration : IEntityTypeConfiguration<StudentVideoProgress>
+{
+    public void Configure(EntityTypeBuilder<StudentVideoProgress> builder)
+    {
+        builder.HasIndex(p => new { p.StudentId, p.CourseVideoID }).IsUnique();
+        builder.HasOne(p => p.CourseVideo).WithMany(v => v.Progresses)
+            .HasForeignKey(p => p.CourseVideoID).OnDelete(DeleteBehavior.Cascade);
+        // Restrict, like Enrollments: avoids a second cascade path from AspNetUsers.
+        builder.HasOne(p => p.Student).WithMany()
+            .HasForeignKey(p => p.StudentId).OnDelete(DeleteBehavior.Restrict);
+    }
+}

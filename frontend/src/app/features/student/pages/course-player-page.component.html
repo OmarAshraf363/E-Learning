@@ -10,17 +10,42 @@
 
   <section class="main-container container-fluid">
     <div class="curriculum">
+      <div class="course-progress mb-3" id="course-progress">
+        <div class="d-flex justify-content-between"><small>Your progress</small><small>{{ p.progressPercentage }}%</small></div>
+        <div class="progress" role="progressbar" aria-label="Course progress" [attr.aria-valuenow]="p.progressPercentage" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar bg-success" [style.width.%]="p.progressPercentage"></div>
+        </div>
+      </div>
       <h5>Course Materials</h5>
       @for (section of p.sections; track section.id) {
         <div class="part" role="button" [class.active]="selectedSection() === section.id" (click)="selectedSection.set(section.id)">{{ section.title }}</div>
       } @empty {
         <p class="text-muted">No materials yet.</p>
       }
+
+      <h5 class="mt-4">Exams</h5>
+      @for (e of exams(); track e.id) {
+        <div class="exam-row border rounded p-2 mb-2">
+          <div class="fw-semibold">{{ e.title }}</div>
+          <small class="text-muted d-block">{{ e.examDate | date: 'dd MMM yyyy, HH:mm' }} · {{ e.questionsCount }} question(s)</small>
+          @if (e.score !== null) {
+            <span class="badge bg-success mt-1">Score: {{ e.score }}%</span>
+          } @else if (!e.isOpen) {
+            <small class="text-warning">Opens on {{ e.examDate | date: 'dd MMM yyyy, HH:mm' }}</small>
+          } @else if (e.questionsCount === 0) {
+            <small class="text-muted">No questions yet.</small>
+          } @else {
+            <button type="button" class="btn btn-sm btn-dark mt-1" (click)="startExam(e)">Start Exam</button>
+          }
+        </div>
+      } @empty {
+        <p class="text-muted small">No exams for this course.</p>
+      }
     </div>
 
     <div class="processes">
       @if (selectedSection(); as sectionId) {
-        <app-section-content [sectionId]="sectionId" />
+        <app-section-content [sectionId]="sectionId" (progressChanged)="onProgress($event)" />
       } @else {
         <h4>Selected Content Will Appear Here</h4>
       }

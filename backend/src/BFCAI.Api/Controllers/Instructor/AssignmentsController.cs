@@ -34,6 +34,10 @@ public class AssignmentsController(IAssignmentService service, IValidator<Assign
     [HttpGet("assignments/{id:int}/submissions")]
     public Task<List<SubmissionDto>> Submissions(int id) => service.GetSubmissionsAsync(id);
 
+    /// <summary>Second plan: grade a solution out of 100 with a comment.</summary>
+    [HttpPut("submissions/{id:int}/grade")]
+    public Task<SubmissionDto> Grade(int id, GradeSubmissionRequest request) => service.GradeAsync(id, request);
+
     private async Task<AssignmentRequest> ToRequestAsync(AssignmentForm form)
     {
         var request = new AssignmentRequest(form.Title ?? "", form.Description, form.DeadLine, form.Content.ToFileUpload());

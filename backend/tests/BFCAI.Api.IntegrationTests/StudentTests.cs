@@ -80,33 +80,164 @@ public class StudentTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var s = await SetupAsync();
         var content = await s.Student.GetFromJsonAsync<SectionContentDto>($"/api/student/sections/{s.SectionId}");
         Assert.True(content!.HasQuiz);
-        Assert.False(Assert.Single(content.Assignments).Submitted);
+        Assert.Null(Assert.Single(content.Assignments).Submission);
 
         var response = await s.Student.GetAsync($"/api/student/sections/{s.SectionId}/quiz");
         var raw = await response.Content.ReadAsStringAsync();
         Assert.DoesNotContain("isCorrect", raw, StringComparison.OrdinalIgnoreCase); // answers are never sent
-        var quiz = System.Text.Json.JsonSerializer.Deserialize<List<QuizQuestionDto>>(raw, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
-        Assert.Equal(["2", "3"], Assert.Single(quiz!).Choices);
+        var quiz = System.Text.Json.JsonSerializer.Deserialize<TakeExamDto>(raw, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+        Assert.True(quiz!.IsQuiz);
+        Assert.Equal(["2", "3"], Assert.Single(quiz.Questions).Choices.Select(c => c.Text));
 
         var quick = await s.Student.GetFromJsonAsync<QuickAccessDto>($"/api/student/courses/{s.CourseId}/quick-access");
         Assert.Single(quick!.Sections);
     }
 
+    private static MultipartFormDataContent Solution(string? link = null, string? fileName = null)
+    {
+        var form = new MultipartFormDataContent();
+        if (link is not null) form.Add(new StringContent(link), "Link");
+        if (fileName is not null) form.Add(new ByteArrayContent([1, 2, 3]), "File", fileName);
+        return form;
+    }
+
     [Fact]
-    public async Task Assignment_can_be_submitted_once()
+    public async Task Assignment_solution_file_or_link_replaced_until_graded()
     {
         var s = await SetupAsync();
-        var first = await s.Student.PostAsJsonAsync($"/api/student/assignments/{s.AssignmentId}/submissions", new SubmitAssignmentRequest("https://github.com/me/hw"));
-        Assert.Equal(HttpStatusCode.NoContent, first.StatusCode);
+        var url = $"/api/student/assignments/{s.AssignmentId}/submissions";
 
-        var second = await s.Student.PostAsJsonAsync($"/api/student/assignments/{s.AssignmentId}/submissions", new SubmitAssignmentRequest("again"));
-        Assert.Equal(HttpStatusCode.BadRequest, second.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await s.Student.PostAsync(url, Solution())).StatusCode); // nothing
+        Assert.Equal(HttpStatusCode.BadRequest, (await s.Student.PostAsync(url, Solution("https://github.com/me/hw", "hw.pdf"))).StatusCode); // both
+        Assert.Equal(HttpStatusCode.BadRequest, (await s.Student.PostAsync(url, Solution("not a link"))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await s.Student.PostAsync(url, Solution(fileName: "virus.exe"))).StatusCode);
 
-        var content = await s.Student.GetFromJsonAsync<SectionContentDto>($"/api/student/sections/{s.SectionId}");
-        Assert.True(Assert.Single(content!.Assignments).Submitted);
+        Assert.Equal(HttpStatusCode.NoContent, (await s.Student.PostAsync(url, Solution("https://github.com/me/hw"))).StatusCode);
+        var mine = Assert.Single((await s.Student.GetFromJsonAsync<SectionContentDto>($"/api/student/sections/{s.SectionId}"))!.Assignments).Submission;
+        Assert.Equal("https://github.com/me/hw", mine!.Content);
+        Assert.False(mine.IsFile);
+        Assert.True(mine.IsLate); // the deadline (2025-05-01) has passed: accepted and shown as late
 
-        // Business rule: a section with student submissions can't be deleted.
+        // Replaced by a file (allowed until it is graded)
+        Assert.Equal(HttpStatusCode.NoContent, (await s.Student.PostAsync(url, Solution(fileName: "solution.zip"))).StatusCode);
+        mine = Assert.Single((await s.Student.GetFromJsonAsync<SectionContentDto>($"/api/student/sections/{s.SectionId}"))!.Assignments).Submission;
+        Assert.True(mine!.IsFile);
+        Assert.StartsWith("/submissions/", mine.Content);
+
+        // The instructor grades it (0-100); another instructor can't
+        var submission = Assert.Single((await s.Instructor.GetFromJsonAsync<List<SubmissionDto>>($"/api/instructor/assignments/{s.AssignmentId}/submissions"))!);
+        Assert.True(submission.IsLate);
+        Assert.Equal(HttpStatusCode.BadRequest, (await s.Instructor.PutAsJsonAsync($"/api/instructor/submissions/{submission.Id}/grade",
+            new GradeSubmissionRequest(101, null))).StatusCode);
+        var (other, _) = await NewUserAsync("Instructor");
+        Assert.Equal(HttpStatusCode.Forbidden, (await other.PutAsJsonAsync($"/api/instructor/submissions/{submission.Id}/grade",
+            new GradeSubmissionRequest(10, null))).StatusCode);
+        var graded = await (await s.Instructor.PutAsJsonAsync($"/api/instructor/submissions/{submission.Id}/grade",
+            new GradeSubmissionRequest(85, "Good work"))).Content.ReadFromJsonAsync<SubmissionDto>();
+        Assert.Equal(85, graded!.Grade);
+
+        // Graded: the student sees the grade and can't change the solution any more
+        Assert.Equal(HttpStatusCode.BadRequest, (await s.Student.PostAsync(url, Solution("https://github.com/me/hw2"))).StatusCode);
+        mine = Assert.Single((await s.Student.GetFromJsonAsync<SectionContentDto>($"/api/student/sections/{s.SectionId}"))!.Assignments).Submission;
+        Assert.Equal(85, mine!.Grade);
+        Assert.Equal("Good work", mine.Feedback);
+
+        // Student work is never lost: the section and the assignment can't be deleted.
         Assert.Equal(HttpStatusCode.BadRequest, (await s.Instructor.DeleteAsync($"/api/instructor/sections/{s.SectionId}")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await s.Instructor.DeleteAsync($"/api/instructor/assignments/{s.AssignmentId}")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Section_quiz_is_graded_and_keeps_the_best_score()
+    {
+        var s = await SetupAsync();
+        var quiz = await s.Student.GetFromJsonAsync<TakeExamDto>($"/api/student/sections/{s.SectionId}/quiz");
+        var question = Assert.Single(quiz!.Questions);
+        var right = question.Choices.Single(c => c.Text == "2").Id;
+        var wrong = question.Choices.Single(c => c.Text == "3").Id;
+        var url = $"/api/student/exams/{quiz.ExamId}/submissions";
+
+        var first = await (await s.Student.PostAsJsonAsync(url, new SubmitExamRequest([new(question.Id, [wrong])]))).Content.ReadFromJsonAsync<ExamResultDto>();
+        Assert.Equal(0, first!.Score);
+        Assert.Equal([right], Assert.Single(first.Questions).CorrectChoiceIds); // correct answers shown after submitting
+
+        var second = await (await s.Student.PostAsJsonAsync(url, new SubmitExamRequest([new(question.Id, [right])]))).Content.ReadFromJsonAsync<ExamResultDto>();
+        Assert.Equal(100, second!.Score);
+
+        var third = await (await s.Student.PostAsJsonAsync(url, new SubmitExamRequest([]))).Content.ReadFromJsonAsync<ExamResultDto>();
+        Assert.Equal(0, third!.Score);
+        Assert.Equal(100, third.BestScore); // unlimited attempts, best score kept
+
+        var results = await s.Instructor.GetFromJsonAsync<List<ExamResultRowDto>>($"/api/instructor/exams/{quiz.ExamId}/results");
+        Assert.Equal(100, Assert.Single(results!).Score);
+        Assert.Equal(HttpStatusCode.BadRequest, (await s.Instructor.DeleteAsync($"/api/instructor/quizzes/{quiz.ExamId}")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Course_exam_opens_on_its_date_and_is_taken_once()
+    {
+        var s = await SetupAsync();
+        var later = await (await s.Instructor.PostAsJsonAsync("/api/instructor/exams",
+            new ExamRequest("Final", DateTime.Now.AddDays(7), s.CourseId))).Content.ReadFromJsonAsync<ExamDto>();
+        var exam = await (await s.Instructor.PostAsJsonAsync("/api/instructor/exams",
+            new ExamRequest("Midterm", DateTime.Now.AddDays(-1), s.CourseId))).Content.ReadFromJsonAsync<ExamDto>();
+        await s.Instructor.PostAsJsonAsync($"/api/instructor/exams/{exam!.Id}/questions", new QuestionRequest("1+1?", [new("2", true), new("3", false)]));
+        await s.Instructor.PostAsJsonAsync($"/api/instructor/exams/{exam.Id}/questions",
+            new QuestionRequest("Even numbers?", [new("2", true), new("4", true), new("5", false)]));
+
+        var list = await s.Student.GetFromJsonAsync<List<StudentExamRowDto>>($"/api/student/courses/{s.CourseId}/exams");
+        Assert.Equal(["Midterm", "Final"], list!.Select(e => e.Title)); // section quizzes are not listed here
+        Assert.False(list.Single(e => e.Id == later!.Id).IsOpen);
+        Assert.Equal(HttpStatusCode.BadRequest, (await s.Student.GetAsync($"/api/student/exams/{later!.Id}")).StatusCode);
+
+        var take = await s.Student.GetFromJsonAsync<TakeExamDto>($"/api/student/exams/{exam.Id}");
+        Assert.False(take!.IsQuiz);
+        var q1 = take.Questions[0];
+        var q2 = take.Questions[1];
+        var answers = new SubmitExamRequest([
+            new(q1.Id, [q1.Choices.Single(c => c.Text == "2").Id]),
+            new(q2.Id, [q2.Choices.Single(c => c.Text == "2").Id]), // only one of the two correct answers -> wrong
+        ]);
+        var result = await (await s.Student.PostAsJsonAsync($"/api/student/exams/{exam.Id}/submissions", answers)).Content.ReadFromJsonAsync<ExamResultDto>();
+        Assert.Equal(50, result!.Score);
+        Assert.Equal(1, result.CorrectAnswers);
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await s.Student.PostAsJsonAsync($"/api/student/exams/{exam.Id}/submissions", answers)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await s.Student.GetAsync($"/api/student/exams/{exam.Id}")).StatusCode);
+        list = await s.Student.GetFromJsonAsync<List<StudentExamRowDto>>($"/api/student/courses/{s.CourseId}/exams");
+        Assert.Equal(50, list!.Single(e => e.Id == exam.Id).Score);
+
+        var (outsider, _) = await NewUserAsync("Student");
+        Assert.Equal(HttpStatusCode.Forbidden, (await outsider.GetAsync($"/api/student/exams/{exam.Id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await s.Instructor.DeleteAsync($"/api/instructor/exams/{exam.Id}")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Progress_counts_the_videos_watched_to_the_end()
+    {
+        var s = await SetupAsync();
+        var ids = new List<int>();
+        foreach (var name in new[] { "a.mp4", "b.mp4" })
+        {
+            using var video = new MultipartFormDataContent { { new StringContent(name), "Title" }, { new ByteArrayContent([0, 1]), "Video", name } };
+            ids.Add((await (await s.Instructor.PostAsync($"/api/instructor/sections/{s.SectionId}/videos", video))
+                .Content.ReadFromJsonAsync<CurriculumVideoDto>())!.Id);
+        }
+
+        var progress = await (await s.Student.PostAsync($"/api/student/videos/{ids[0]}/complete", null)).Content.ReadFromJsonAsync<CourseProgressDto>();
+        Assert.Equal(50, progress!.ProgressPercentage);
+        progress = await (await s.Student.PostAsync($"/api/student/videos/{ids[0]}/complete", null)).Content.ReadFromJsonAsync<CourseProgressDto>();
+        Assert.Equal(50, progress!.ProgressPercentage); // the same video counts once
+
+        var mine = await s.Student.GetFromJsonAsync<List<MyCourseDto>>("/api/student/courses");
+        Assert.Equal(50, mine!.Single(c => c.Id == s.CourseId).ProgressPercentage);
+        Assert.Equal(50, (await s.Student.GetFromJsonAsync<CoursePlayerDto>($"/api/student/courses/{s.CourseId}"))!.ProgressPercentage);
+        var content = await s.Student.GetFromJsonAsync<SectionContentDto>($"/api/student/sections/{s.SectionId}");
+        Assert.True(content!.Videos.Single(v => v.Id == ids[0]).Watched);
+        Assert.False(content.Videos.Single(v => v.Id == ids[1]).Watched);
+
+        var (outsider, _) = await NewUserAsync("Student");
+        Assert.Equal(HttpStatusCode.Forbidden, (await outsider.PostAsync($"/api/student/videos/{ids[1]}/complete", null)).StatusCode);
     }
 
     [Fact]

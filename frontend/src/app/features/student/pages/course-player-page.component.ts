@@ -9,9 +9,14 @@ import { StarRatingComponent } from '../../../shared/components/star-rating.comp
 import { FeedbackModalComponent } from '../components/feedback-modal.component';
 import { SectionContentComponent } from '../components/section-content.component';
 import { StudentApi } from '../data-access/student.api';
-import { CourseFeedback, CoursePlayer } from '../data-access/student.models';
+import { ExamModalComponent } from '../components/exam-modal.component';
+import { CourseFeedback, CoursePlayer, StudentExamRow } from '../data-access/student.models';
 
-/** Legacy Student/DashBoard/CourseProcess: materials on the left, selected section, course feedback. */
+/**
+ * Legacy Student/DashBoard/CourseProcess: materials on the left, selected section, course feedback.
+ * Second plan: the course progress bar (videos watched to the end) and the course exams
+ * ("Start Exam": one attempt, opens on its exam date; the score shows after it's taken).
+ */
 @Component({
   selector: 'app-course-player-page',
   imports: [RouterLink, DatePipe, FileUrlPipe, StarRatingComponent, SectionContentComponent],
@@ -26,13 +31,34 @@ export class CoursePlayerPageComponent {
   readonly id = input.required<string>();
   readonly player = signal<CoursePlayer | null>(null);
   readonly selectedSection = signal<number | null>(null);
+  readonly exams = signal<StudentExamRow[]>([]);
 
   constructor() {
-    effect(() => this.load());
+    effect(() => {
+      this.load();
+      this.loadExams();
+    });
   }
 
   load(): void {
     this.api.coursePlayer(+this.id()).subscribe((p) => this.player.set(p));
+  }
+
+  loadExams(): void {
+    this.api.courseExams(+this.id()).subscribe((e) => this.exams.set(e));
+  }
+
+  onProgress(percent: number): void {
+    this.player.update((p) => (p ? { ...p, progressPercentage: percent } : p));
+  }
+
+  async startExam(row: StudentExamRow): Promise<void> {
+    if (!(await this.notify.confirm(`${row.questionsCount} question(s). You can take this exam only once.`, `Start "${row.title}"?`))) return;
+    const exam = await firstValueFrom(this.api.exam(row.id));
+    const ref = this.modal.open(ExamModalComponent, { centered: true, size: 'lg', backdrop: 'static', keyboard: false });
+    (ref.componentInstance as ExamModalComponent).exam = exam;
+    await ref.result.catch(() => undefined);
+    this.loadExams();
   }
 
   async feedback(existing?: CourseFeedback): Promise<void> {

@@ -9,6 +9,8 @@ namespace BFCAI.Domain.Entities
         public Course? Course { get; set; }
         public int? CourseCurriculumID { get; set; }  
         public CourseCurriculum? CourseCurriculum { get; set; }
+        /// <summary>Students who watched this video to the end (second plan: course progress).</summary>
+        public ICollection<StudentVideoProgress> Progresses { get; set; } = new List<StudentVideoProgress>();
 
     }
 }

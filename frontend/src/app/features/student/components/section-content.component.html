@@ -7,15 +7,20 @@
 
     <div class="content-section">
       <div class="section-card">
-        <div class="section-header"><h4 class="section-title"><i class="fas fa-play-circle"></i> Videos</h4></div>
+        <div class="section-header d-flex justify-content-between align-items-center">
+          <h4 class="section-title"><i class="fas fa-play-circle"></i> Videos</h4>
+          @if (s.hasQuiz) {
+            <button type="button" class="btn btn-outline-dark btn-sm" (click)="openQuiz()"><i class="fas fa-question-circle"></i> Take Quiz</button>
+          }
+        </div>
         <div class="section-body">
           <select class="form-select mb-3" (change)="video.set(s.videos[$any($event.target).value] ?? null)">
             <option value="">Select a video to watch</option>
-            @for (v of s.videos; track v.id; let i = $index) { <option [value]="i">{{ v.title }}</option> }
+            @for (v of s.videos; track v.id; let i = $index) { <option [value]="i">{{ v.watched ? '✔ ' : '' }}{{ v.title }}</option> }
           </select>
           <div class="video-player">
             @if (video(); as v) {
-              <video class="w-100" controls [src]="v.url | fileUrl" (timeupdate)="onTimeUpdate($event)"></video>
+              <video class="w-100" controls [src]="v.url | fileUrl" (timeupdate)="onTimeUpdate($event)" (ended)="onEnded(v)"></video>
             } @else {
               <i class="fas fa-video me-2"></i> Select a video from the dropdown above
             }
@@ -41,14 +46,35 @@
                 <a [href]="a.url | fileUrl" target="_blank" class="assignment-link"><i class="fas fa-file-alt"></i> {{ a.title }}</a>
                 <span class="due-date"><i class="fas fa-calendar"></i> {{ a.deadLine | date: 'medium' }}</span>
               </div>
-              @if (a.submitted) {
-                <span class="submitted-badge text-success"><i class="fas fa-check"></i> Submitted</span>
-              } @else {
+              @if (a.submission; as sub) {
+                <div class="my-submission mt-2">
+                  <span class="submitted-badge text-success"><i class="fas fa-check"></i> Submitted</span>
+                  <small class="ms-2">{{ sub.submittedAt | date: 'medium' }}</small>
+                  @if (sub.isLate) { <span class="badge bg-warning text-dark ms-2">Late</span> }
+                  <a [href]="sub.isFile ? (sub.content | fileUrl) : sub.content" target="_blank" class="ms-2">
+                    <i class="fas" [class.fa-file]="sub.isFile" [class.fa-link]="!sub.isFile"></i> My solution
+                  </a>
+                  @if (sub.grade !== null) {
+                    <div class="grade mt-1"><strong>Grade: {{ sub.grade }}/100</strong>
+                      @if (sub.feedback) { <span class="ms-2 text-muted">— {{ sub.feedback }}</span> }
+                    </div>
+                  } @else if (editing() !== a.id) {
+                    <button type="button" class="btn btn-link btn-sm" (click)="editing.set(a.id)">Replace solution</button>
+                  }
+                </div>
+              }
+              @if (canSubmit(a)) {
                 <div class="submission-form mt-2">
+                  @if (isPastDeadline(a)) {
+                    <small class="text-warning d-block mb-1"><i class="fas fa-exclamation-triangle"></i> The deadline has passed: your solution will be marked as late.</small>
+                  }
+                  <div class="input-group mb-1">
+                    <input type="file" class="form-control" [attr.aria-label]="'Solution file for ' + a.title" (change)="onFile(a.id, $event)" />
+                  </div>
                   <div class="input-group">
-                    <input type="url" class="form-control" [attr.aria-label]="'Solution for ' + a.title"
-                           placeholder="Enter your solution URL (GitHub, CodePen, etc.)"
-                           (input)="solutions[a.id] = $any($event.target).value" />
+                    <input type="url" class="form-control" [attr.aria-label]="'Solution link for ' + a.title"
+                           placeholder="...or a link (GitHub, CodePen, etc.)"
+                           (input)="links[a.id] = $any($event.target).value" />
                     <button class="btn submit-btn btn-primary" type="button" (click)="submit(a.id)"><i class="fas fa-upload"></i> Submit</button>
                   </div>
                 </div>

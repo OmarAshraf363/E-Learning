@@ -47,7 +47,9 @@ public static class DependencyInjection
         services.AddScoped<IExamService, ExamService>();
         services.AddScoped<IAssignmentService, AssignmentService>();
         services.AddScoped<IInstructorStudentService, InstructorStudentService>();
+        services.AddScoped<StudentAccess>();
         services.AddScoped<IStudentService, StudentService>();
+        services.AddScoped<IStudentExamService, StudentExamService>();
         services.AddScoped<ICommunityService, CommunityService>();
 
         return services;

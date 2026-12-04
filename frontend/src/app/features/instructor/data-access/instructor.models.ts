@@ -45,7 +45,18 @@ export interface ExamQuestions { examId: number; examTitle: string; questions: Q
 
 export interface Assignment { id: number; curriculumId: number; title: string; description: string; deadLine: string; content: string }
 export interface SectionAssignments { id: number; title: string; assignments: Assignment[] }
-export interface Submission { id: number; studentName: string | null; submissionDate: string; content: string; grade: number | null; feedback: string }
+/** A student's solution: a file ("/submissions/…") or a link. Second plan: late flag + grade (0-100) and comment. */
+export interface Submission {
+  id: number;
+  studentName: string | null;
+  submissionDate: string;
+  content: string;
+  grade: number | null;
+  feedback: string;
+  isLate: boolean;
+}
+/** Second plan: a student's saved score in an exam / quiz. */
+export interface ExamResultRow { studentName: string | null; studentEmail: string | null; score: number; submittedAt: string }
 
 export interface CourseStudent { id: string; fullName: string; email: string | null; picture: string | null; gpa: number | null }
 

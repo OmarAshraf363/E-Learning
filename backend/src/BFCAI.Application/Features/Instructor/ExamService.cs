@@ -45,6 +45,9 @@ public class QuestionRequestValidator : AbstractValidator<QuestionRequest>
         => (choices ?? []).Where(c => !string.IsNullOrWhiteSpace(c.ChoiceText));
 }
 
+/// <summary>Second plan: a student's saved score (0-100) in an exam or quiz.</summary>
+public record ExamResultRowDto(string? StudentName, string? StudentEmail, float Score, DateTime SubmittedAt);
+
 /// <summary>Legacy Instructor/ExamController (exams + question builder).</summary>
 public interface IExamService
 {
@@ -57,6 +60,7 @@ public interface IExamService
     Task<QuestionDto> GetQuestionAsync(int questionId);
     Task<QuestionDto> AddQuestionAsync(int examId, QuestionRequest request);
     Task<QuestionDto> UpdateQuestionAsync(int questionId, QuestionRequest request);
+    Task<List<ExamResultRowDto>> GetResultsAsync(int examId);
 }
 
 public class ExamService(IUnitOfWork unitOfWork, InstructorAccess access) : IExamService
@@ -102,6 +106,7 @@ public class ExamService(IUnitOfWork unitOfWork, InstructorAccess access) : IExa
     public async Task DeleteAsync(int id)
     {
         await access.EnsureOwnsExamAsync(id);
+        await access.EnsureExamHasNoSubmissionsAsync(id);
         var exam = (await Exams.GetOneAsync(e => e.ExamID == id, tracked: true))!;
         Exams.Delete(exam);
         await unitOfWork.SaveChangesAsync();
@@ -156,4 +161,13 @@ public class ExamService(IUnitOfWork unitOfWork, InstructorAccess access) : IExa
     private async Task<QuestionDto> ToDtoAsync(int questionId)
         => (await Questions.SelectOneAsync(q => q.QuestionID == questionId, q => new QuestionDto(q.QuestionID, q.QuestionText, q.ExamID,
             q.Choices.Select(c => new ChoiceDto(c.QuestionChoiceID, c.ChoiceText, c.IsCorrect)).ToList())))!;
+
+    public async Task<List<ExamResultRowDto>> GetResultsAsync(int examId)
+    {
+        await access.EnsureOwnsExamAsync(examId);
+        return await unitOfWork.Repository<ExamSubmission>().SelectAsync(
+            s => new ExamResultRowDto(s.Student != null ? s.Student.FullName : null, s.Student != null ? s.Student.Email : null,
+                s.Score, s.SubmissionDate),
+            s => s.ExamID == examId, q => q.OrderByDescending(s => s.Score));
+    }
 }

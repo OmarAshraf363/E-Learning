@@ -37,7 +37,8 @@ import { QuickAccess } from '../data-access/student.models';
               <div class="curriculum-section">
                 <h5>Assignments</h5>
                 @for (a of section.assignments; track a.id) {
-                  <div class="resource-card"><a [href]="a.url | fileUrl" target="_blank"><i class="fa-solid fa-file"></i> {{ a.title }}</a></div>
+                  <div class="resource-card"><a [href]="a.url | fileUrl" target="_blank"><i class="fa-solid fa-file"></i> {{ a.title }}</a>
+                    @if (a.submission) { <span class="text-success ms-2"><i class="fas fa-check"></i> Submitted</span> }</div>
                 } @empty { <div class="no-data">No assignments available for this curriculum.</div> }
               </div>
             </li>
