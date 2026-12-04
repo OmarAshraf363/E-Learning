@@ -13,7 +13,6 @@ import { TracksStore } from '../tracks.store';
   selector: 'app-tracks-page',
   imports: [RouterLink],
   templateUrl: './tracks-page.component.html',
-  styleUrl: './tracks-page.component.scss',
 })
 export class TracksPageComponent {
   readonly store = inject(TracksStore);

@@ -17,35 +17,32 @@ import { DepartmentsStore } from '../departments.store';
   template: `
     <form [formGroup]="form" (ngSubmit)="save()" novalidate>
       <div class="modal-header">
-        <h5 class="modal-title">{{ id ? 'Edit ' + name() + ' Category' : 'Create New Category' }}</h5>
+        <h2 class="modal-title">{{ id ? 'Edit ' + name() : 'New department' }}</h2>
         <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
       </div>
-      <div class="modal-body">
-        @for (message of generalErrors(); track message) { <div class="text-danger">{{ message }}</div> }
-        <div class="form-group mb-2">
-          <label for="d-name" class="control-label">DepartmentName</label>
+      <div class="modal-body bf-form">
+        @for (message of generalErrors(); track message) { <div class="alert alert-danger m-0" role="alert">{{ message }}</div> }
+        <div>
+          <label for="d-name" class="form-label">Name</label>
           <input id="d-name" formControlName="departmentName" class="form-control" />
           <app-form-errors [control]="form.controls.departmentName" />
         </div>
-        <div class="form-group mb-2">
-          <label for="d-desc" class="control-label">Description</label>
-          <input id="d-desc" formControlName="departmentDescription" class="form-control" />
+        <div>
+          <label for="d-desc" class="form-label">Description</label>
+          <textarea id="d-desc" formControlName="departmentDescription" class="form-control" rows="3"></textarea>
           <app-form-errors [control]="form.controls.departmentDescription" />
         </div>
-        <div class="form-group mb-2">
-          <label for="d-cover" class="control-label">Cover</label>
+        <div>
+          <label for="d-cover" class="form-label">Cover image</label>
           <input id="d-cover" type="file" accept="image/*" class="form-control" (change)="onFile($event)" />
           <app-form-errors [control]="form.controls.cover" />
         </div>
       </div>
       <div class="modal-footer">
+        <button type="button" class="btn btn-quiet" (click)="modal.dismiss()">Cancel</button>
         <button type="submit" class="btn btn-primary" [disabled]="saving()">{{ id ? 'Save Changes' : 'Create' }}</button>
-        <button type="button" class="btn btn-secondary" (click)="modal.dismiss()">Close</button>
       </div>
     </form>
-  `,
-  styles: `
-    .form-group input { background-color: #303030; color: lightgray; }
   `,
 })
 export class DepartmentFormModalComponent implements OnInit {

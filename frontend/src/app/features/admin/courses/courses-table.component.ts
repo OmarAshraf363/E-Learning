@@ -9,41 +9,45 @@ import { AdminCourseRow } from './course.models';
 @Component({
   selector: 'app-courses-table',
   imports: [RouterLink],
-  styleUrl: '../shared/admin-table.scss',
   template: `
-    <div class="container mt-4">
-      <div class="head d-flex justify-content-between align-items-center mb-4">
-        <h3 class="text-white">
-          @if (title()) { <span class="text-warning">{{ title() }}</span> } Courses List
-        </h3>
-        <div class="search-container d-flex align-items-center w-50">
-          <div class="input-group">
-            <input type="search" class="form-control search" placeholder="Search..." (input)="search.set($any($event.target).value)" />
-            <span class="input-group-text search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
-          </div>
-        </div>
-        <a routerLink="/admin/courses/new" [queryParams]="newQuery()" class="btn new-course-btn"><i class="fas fa-plus"></i> New Course</a>
+    <header class="bf-page-head">
+      <div>
+        @if (title()) { <nav aria-label="Breadcrumb" class="bf-page-kicker"><a routerLink="/admin/departments">Departments</a></nav> }
+        <h1>{{ title() ? title() + ' courses' : 'Courses' }}</h1>
+        <p>{{ courses().length }} {{ courses().length === 1 ? 'course' : 'courses' }}</p>
       </div>
+      <a routerLink="/admin/courses/new" [queryParams]="newQuery()" class="btn btn-primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> New Course</a>
+    </header>
 
-      <table class="table table-hover">
+    <div class="bf-toolbar">
+      <label class="bf-search-field">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input type="search" class="form-control" placeholder="Search courses" aria-label="Search courses" (input)="search.set($any($event.target).value)" />
+      </label>
+    </div>
+
+    <div class="bf-table-wrap">
+      <table class="table align-middle mb-0">
         <thead>
-          <tr><th>Course ID</th><th>Course Name</th><th>Department</th><th>Instructor</th><th>Actions</th></tr>
+          <tr><th scope="col" class="bf-num">ID</th><th scope="col">Course</th><th scope="col">Department</th><th scope="col">Instructor</th><th scope="col" class="text-end">Actions</th></tr>
         </thead>
         <tbody>
           @for (course of rows(); track course.id) {
             <tr>
-              <td>{{ course.id }}</td>
-              <td>{{ course.name }}</td>
+              <td class="bf-num bf-muted">{{ course.id }}</td>
+              <td class="fw-semibold">{{ course.name }}</td>
               <td>{{ course.departmentName }}</td>
               <td>{{ course.instructorName }}</td>
-              <td class="d-flex gap-1">
-                <a [routerLink]="['/admin/courses', course.id, 'details']" class="btn btn-info btn-sm">Details</a>
-                <a [routerLink]="['/admin/courses', course.id]" class="btn btn-warning btn-sm">Edit</a>
-                <button type="button" class="btn btn-danger btn-sm" (click)="remove.emit(course.id)">Delete</button>
+              <td>
+                <div class="bf-actions">
+                  <a [routerLink]="['/admin/courses', course.id, 'details']" class="btn btn-sm btn-quiet">Details</a>
+                  <a [routerLink]="['/admin/courses', course.id]" class="btn btn-sm btn-quiet">Edit</a>
+                  <button type="button" class="btn btn-sm btn-quiet text-danger" (click)="remove.emit(course.id)">Delete</button>
+                </div>
               </td>
             </tr>
           } @empty {
-            <tr><td colspan="5" class="text-center text-muted">No courses found.</td></tr>
+            <tr><td colspan="5" class="text-center bf-muted py-4">No courses found.</td></tr>
           }
         </tbody>
       </table>

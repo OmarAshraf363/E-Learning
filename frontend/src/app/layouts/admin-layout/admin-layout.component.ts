@@ -7,7 +7,7 @@ import { SideNavItem, SidebarShellComponent } from '../shared/sidebar-shell.comp
   selector: 'app-admin-layout',
   imports: [RouterOutlet, SidebarShellComponent],
   template: `
-    <app-sidebar-shell area="Admin" home="/admin" [nav]="nav" contentClass="layout-admin">
+    <app-sidebar-shell area="Admin" home="/admin" [nav]="nav">
       <router-outlet />
     </app-sidebar-shell>
   `,

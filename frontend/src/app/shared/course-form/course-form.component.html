@@ -1,173 +1,165 @@
-<div class="container mt-4">
-  <div class="card shadow-lg p-4">
-    <h3 class="mb-4">
+<header class="bf-page-head">
+  <div>
+    <nav aria-label="Breadcrumb" class="bf-page-kicker"><a [routerLink]="cancelLink()">Courses</a></nav>
+    <h1>
       @if (!isEdit()) {
-        <i class="fa-solid fa-plus text-success"></i>
-        Create New Course
-        @if (presetDepartmentName()) { in <span class="text-warning">{{ presetDepartmentName() }}</span> }
-        @else if (presetTrackName()) { in <span class="text-warning">{{ presetTrackName() }}</span> Track }
+        New course
+        @if (presetDepartmentName()) { in {{ presetDepartmentName() }} }
+        @else if (presetTrackName()) { in the {{ presetTrackName() }} track }
       } @else {
-        <i class="fa-solid fa-edit text-warning"></i> Edit <span class="text-primary">{{ courseName() }}</span> Course
+        Edit {{ courseName() }}
       }
-    </h3>
+    </h1>
+  </div>
+</header>
 
-    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      @for (message of generalErrors(); track message) { <div class="text-danger mb-2">{{ message }}</div> }
+<form class="bf-stack bf-gap-5 bf-form-panel" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  @for (message of generalErrors(); track message) { <div class="alert alert-danger m-0" role="alert">{{ message }}</div> }
 
-      <div class="form-group mb-3">
-        <label for="courseName" class="form-label fw-bold">Course Name</label>
-        <input id="courseName" formControlName="courseName" class="form-control" placeholder="Enter course name" />
-        <app-form-errors [control]="form.controls.courseName" />
-      </div>
-
-      <div class="form-group mb-3">
-        <label for="description" class="form-label fw-bold">Description</label>
-        <textarea id="description" formControlName="description" class="form-control" placeholder="Enter course description"></textarea>
-        <app-form-errors [control]="form.controls.description" />
-      </div>
-
-      <div class="form-group mb-3">
-        <label for="imgCover" class="form-label fw-bold">Cover</label>
+  <section class="bf-panel bf-form" aria-labelledby="cf-basics">
+    <h2 id="cf-basics" class="bf-form-section-title">Basics</h2>
+    <div>
+      <label for="courseName" class="form-label">Course name</label>
+      <input id="courseName" formControlName="courseName" class="form-control" />
+      <app-form-errors [control]="form.controls.courseName" />
+    </div>
+    <div>
+      <label for="description" class="form-label">Description</label>
+      <textarea id="description" formControlName="description" class="form-control" rows="4"></textarea>
+      <app-form-errors [control]="form.controls.description" />
+    </div>
+    <div>
+      <label for="imgCover" class="form-label">Cover image</label>
+      <div class="bf-person">
+        @if (currentCover()) { <img [src]="currentCover() | fileUrl" alt="Current cover" class="bf-thumb bf-thumb-lg" /> }
         <input id="imgCover" type="file" accept="image/*" class="form-control" (change)="onFile($event)" />
-        @if (currentCover()) {
-          <img [src]="currentCover() | fileUrl" alt="Current cover" class="mt-2 rounded" style="height: 80px" />
-        }
-        <app-form-errors [control]="form.controls.imgCover" />
       </div>
+      <app-form-errors [control]="form.controls.imgCover" />
+    </div>
+    <div>
+      <label for="demoVideoUrl" class="form-label">Demo video URL</label>
+      <input id="demoVideoUrl" type="url" formControlName="demoVideoUrl" class="form-control" placeholder="https://" />
+      <app-form-errors [control]="form.controls.demoVideoUrl" />
+    </div>
+  </section>
 
-      <div class="form-group mb-3">
-        <label for="price" class="form-label fw-bold">Price</label>
-        <input id="price" formControlName="price" class="form-control" type="number" step="0.01" placeholder="Enter course price" />
+  <section class="bf-panel bf-form" aria-labelledby="cf-details">
+    <h2 id="cf-details" class="bf-form-section-title">Price and schedule</h2>
+    <div class="bf-form-grid">
+      <div>
+        <label for="price" class="form-label">Price ($)</label>
+        <input id="price" formControlName="price" class="form-control" type="number" step="0.01" min="0" />
         <app-form-errors [control]="form.controls.price" />
       </div>
-
-      <div class="form-group mb-3">
-        <label for="credits" class="form-label fw-bold">Credits</label>
-        <input id="credits" formControlName="credits" type="number" class="form-control" placeholder="Enter course Credits" />
+      <div>
+        <label for="credits" class="form-label">Credit hours</label>
+        <input id="credits" formControlName="credits" type="number" min="0" class="form-control" />
         <app-form-errors [control]="form.controls.credits" />
       </div>
-
-      <div class="form-group mb-3">
-        <label for="rate" class="form-label fw-bold">Rate</label>
-        <input id="rate" formControlName="rate" type="number" class="form-control" placeholder="Enter course Rate" />
+      <div>
+        <label for="rate" class="form-label">Rate</label>
+        <input id="rate" formControlName="rate" type="number" min="0" max="5" class="form-control" />
       </div>
-
-      <div class="form-group mb-3">
-        <label for="demoVideoUrl" class="form-label fw-bold">Demo Video URL</label>
-        <input id="demoVideoUrl" formControlName="demoVideoUrl" class="form-control" placeholder="Enter demo video URL" />
-        <app-form-errors [control]="form.controls.demoVideoUrl" />
+      <div>
+        <label for="numOfEnrollments" class="form-label">Required students</label>
+        <input id="numOfEnrollments" formControlName="numOfEnrollments" type="number" min="0" class="form-control" />
       </div>
-
-      <div class="form-group mb-3">
-        <label for="numOfEnrollments" class="form-label fw-bold">Required Students</label>
-        <input id="numOfEnrollments" formControlName="numOfEnrollments" type="number" class="form-control" placeholder="Enter required number of students" />
-      </div>
-
-      <div class="form-group mb-3">
-        <label for="startDate" class="form-label fw-bold">Start Date</label>
+      <div>
+        <label for="startDate" class="form-label">Start date</label>
         <input id="startDate" formControlName="startDate" class="form-control" type="date" />
         <app-form-errors [control]="form.controls.startDate" />
       </div>
-
-      <div class="form-group mb-3">
-        <label for="endDate" class="form-label fw-bold">End Date</label>
+      <div>
+        <label for="endDate" class="form-label">End date</label>
         <input id="endDate" formControlName="endDate" class="form-control" type="date" />
         <app-form-errors [control]="form.controls.endDate" />
       </div>
+    </div>
+  </section>
 
+  <section class="bf-panel bf-form" aria-labelledby="cf-place">
+    <h2 id="cf-place" class="bf-form-section-title">Teaching</h2>
+    <div class="bf-form-grid">
       @if (instructors(); as instructorOptions) {
-      <div class="form-group mb-3">
-        <label for="instructorId" class="form-label fw-bold">Instructor</label>
-        <select id="instructorId" formControlName="instructorId" class="form-control">
-          <option value="">Select Instructor</option>
-          @for (item of instructorOptions; track item.id) { <option [value]="item.id">{{ item.name }}</option> }
-        </select>
-        <app-form-errors [control]="form.controls.instructorId" />
-      </div>
+        <div>
+          <label for="instructorId" class="form-label">Instructor</label>
+          <select id="instructorId" formControlName="instructorId" class="form-select">
+            <option value="">Select an instructor</option>
+            @for (item of instructorOptions; track item.id) { <option [value]="item.id">{{ item.name }}</option> }
+          </select>
+          <app-form-errors [control]="form.controls.instructorId" />
+        </div>
       }
-
       @if (!presetTrackId() || isEdit()) {
-        <div class="form-group mb-3">
-          <label for="trackId" class="form-label fw-bold">Track</label>
-          <select id="trackId" formControlName="trackId" class="form-control">
-            <option [ngValue]="null">Select Track</option>
+        <div>
+          <label for="trackId" class="form-label">Track</label>
+          <select id="trackId" formControlName="trackId" class="form-select">
+            <option [ngValue]="null">No track</option>
             @for (track of tracks(); track track.id) { <option [ngValue]="track.id">{{ track.name }}</option> }
           </select>
         </div>
       }
-
       @if (!presetDepartmentId() || isEdit()) {
-        <div class="form-group mb-4">
-          <label for="departmentId" class="form-label fw-bold">Department</label>
-          <select id="departmentId" formControlName="departmentId" class="form-control">
-            <option [ngValue]="null">Select Department</option>
+        <div>
+          <label for="departmentId" class="form-label">Department</label>
+          <select id="departmentId" formControlName="departmentId" class="form-select">
+            <option [ngValue]="null">Select a department</option>
             @for (item of departments(); track item.id) { <option [ngValue]="item.id">{{ item.name }}</option> }
           </select>
           <app-form-errors [control]="form.controls.departmentId" />
         </div>
       }
+    </div>
+  </section>
 
-      <div class="row">
-        <div class="col-md-4">
-          <div class="form-group mb-4">
-            <label class="form-label fw-bold me-2">Key Word</label>
-            <button type="button" class="btn btn-outline-info btn-sm" (click)="add(form.controls.keyWords)">
-              <i class="fa-solid fa-plus"></i> Add Key Word
-            </button>
-            <div class="mt-3">
-              @for (control of form.controls.keyWords.controls; track control; let i = $index) {
-                <div class="input-group mb-2">
-                  <input [formControl]="control" class="form-control" placeholder="Enter Key Word" />
-                  <button type="button" class="btn btn-outline-danger" (click)="removeAt(form.controls.keyWords, i)"><i class="fas fa-times"></i></button>
-                </div>
-              }
-            </div>
-          </div>
+  <section class="bf-panel bf-form" aria-labelledby="cf-lists">
+    <h2 id="cf-lists" class="bf-form-section-title">Course page</h2>
+    <div class="bf-form-grid bf-list-editors">
+      <div>
+        <div class="bf-list-head">
+          <span class="form-label m-0">Key words</span>
+          <button type="button" class="btn btn-sm btn-quiet" (click)="add(form.controls.keyWords)"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add Key Word</button>
         </div>
-
-        <div class="col-md-4">
-          <div class="form-group mb-4">
-            <label class="form-label fw-bold me-2">Learning Objectives</label>
-            <button type="button" class="btn btn-outline-info btn-sm" (click)="add(form.controls.learningObjectives)">
-              <i class="fa-solid fa-plus"></i> Add Objective
-            </button>
-            <div class="mt-3">
-              @for (control of form.controls.learningObjectives.controls; track control; let i = $index) {
-                <div class="input-group mb-2">
-                  <textarea [formControl]="control" class="form-control" placeholder="Enter learning objective"></textarea>
-                  <button type="button" class="btn btn-outline-danger" (click)="removeAt(form.controls.learningObjectives, i)"><i class="fas fa-times"></i></button>
-                </div>
-              }
-            </div>
+        @for (control of form.controls.keyWords.controls; track control; let i = $index) {
+          <div class="input-group">
+            <input [formControl]="control" class="form-control" placeholder="Enter Key Word" [attr.aria-label]="'Key word ' + (i + 1)" />
+            <button type="button" class="btn btn-secondary" title="Remove" [attr.aria-label]="'Remove key word ' + (i + 1)" (click)="removeAt(form.controls.keyWords, i)"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
           </div>
-        </div>
-
-        <div class="col-md-4">
-          <div class="form-group mb-4">
-            <label class="form-label fw-bold me-2">Topics Covered</label>
-            <button type="button" class="btn btn-outline-info btn-sm" (click)="add(form.controls.topicsCovered)">
-              <i class="fa-solid fa-plus"></i> Add Topic
-            </button>
-            <div class="mt-3">
-              @for (control of form.controls.topicsCovered.controls; track control; let i = $index) {
-                <div class="input-group mb-2">
-                  <textarea [formControl]="control" class="form-control" placeholder="Enter topic"></textarea>
-                  <button type="button" class="btn btn-outline-danger" (click)="removeAt(form.controls.topicsCovered, i)"><i class="fas fa-times"></i></button>
-                </div>
-              }
-            </div>
-          </div>
-        </div>
+        } @empty { <p class="bf-caption bf-muted m-0">Used for search and the topic pages.</p> }
       </div>
-
-      <div class="d-flex justify-content-between mt-4">
-        @if (!isEdit()) {
-          <button type="submit" class="btn btn-success w-100 me-2" [disabled]="saving()"><i class="fa-solid fa-check"></i> Create</button>
-        } @else {
-          <button type="submit" class="btn btn-dark w-100 me-2" [disabled]="saving()"><i class="fa-solid fa-save"></i> Update</button>
-        }
-        <a [routerLink]="cancelLink()" class="btn btn-secondary w-100"><i class="fa-solid fa-arrow-left"></i> Cancel</a>
+      <div>
+        <div class="bf-list-head">
+          <span class="form-label m-0">Learning objectives</span>
+          <button type="button" class="btn btn-sm btn-quiet" (click)="add(form.controls.learningObjectives)"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add Objective</button>
+        </div>
+        @for (control of form.controls.learningObjectives.controls; track control; let i = $index) {
+          <div class="input-group">
+            <textarea [formControl]="control" class="form-control" rows="2" placeholder="Enter learning objective" [attr.aria-label]="'Objective ' + (i + 1)"></textarea>
+            <button type="button" class="btn btn-secondary" title="Remove" [attr.aria-label]="'Remove objective ' + (i + 1)" (click)="removeAt(form.controls.learningObjectives, i)"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+          </div>
+        } @empty { <p class="bf-caption bf-muted m-0">Shown as “What you will learn”.</p> }
       </div>
-    </form>
+      <div>
+        <div class="bf-list-head">
+          <span class="form-label m-0">Topics covered</span>
+          <button type="button" class="btn btn-sm btn-quiet" (click)="add(form.controls.topicsCovered)"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add Topic</button>
+        </div>
+        @for (control of form.controls.topicsCovered.controls; track control; let i = $index) {
+          <div class="input-group">
+            <textarea [formControl]="control" class="form-control" rows="2" placeholder="Enter topic" [attr.aria-label]="'Topic ' + (i + 1)"></textarea>
+            <button type="button" class="btn btn-secondary" title="Remove" [attr.aria-label]="'Remove topic ' + (i + 1)" (click)="removeAt(form.controls.topicsCovered, i)"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+          </div>
+        } @empty { <p class="bf-caption bf-muted m-0">Shown as tags on the course page.</p> }
+      </div>
+    </div>
+  </section>
+
+  <div class="bf-form-actions">
+    <a [routerLink]="cancelLink()" class="btn btn-quiet">Cancel</a>
+    @if (!isEdit()) {
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">Create</button>
+    } @else {
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">Update</button>
+    }
   </div>
-</div>
+</form>

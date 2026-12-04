@@ -1,83 +1,69 @@
-<div class="container mt-4">
-  <h1 class="mb-4 text-white">Admin Dashboard</h1>
+<header class="bf-page-head">
+  <div>
+    <h1>Admin dashboard</h1>
+    <p>An overview of the faculty's users, courses and events.</p>
+  </div>
+</header>
 
-  @if (data(); as d) {
-    <div class="row">
-      <div class="col-md-3 mb-4">
-        <div class="card text-white bg-dark">
-          <div class="card-header">Total Students</div>
-          <div class="card-body">
-            <h5 class="card-title">{{ d.totalStudents }}</h5>
-            <p class="card-text">Total number of students.</p>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-3 mb-4">
-        <div class="card text-white bg-dark">
-          <div class="card-header">Total Instructors</div>
-          <div class="card-body">
-            <h5 class="card-title">{{ d.totalInstructors }}</h5>
-            <p class="card-text">Total number of instructors.</p>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-3 mb-4">
-        <div class="card text-white bg-primary">
-          <div class="card-header">Total Courses</div>
-          <div class="card-body">
-            <h5 class="card-title">{{ d.totalCourses }}</h5>
-            <p class="card-text">Total number of courses available.</p>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-3 mb-4">
-        <div class="card text-white bg-secondary">
-          <div class="card-header">Total Departments</div>
-          <div class="card-body">
-            <h5 class="card-title">{{ d.totalDepartments }}</h5>
-            <p class="card-text">Total number of departments.</p>
-          </div>
-        </div>
-      </div>
-    </div>
+@if (data(); as d) {
+  <div class="bf-stats mb-5">
+    <a class="bf-stat bf-stat-link" routerLink="/admin/users" [queryParams]="{ filter: 'Student' }">
+      <span class="bf-stat-label">Total Students</span><span class="bf-stat-value card-title">{{ d.totalStudents }}</span>
+    </a>
+    <a class="bf-stat bf-stat-link" routerLink="/admin/users" [queryParams]="{ filter: 'Instructor' }">
+      <span class="bf-stat-label">Total Instructors</span><span class="bf-stat-value card-title">{{ d.totalInstructors }}</span>
+    </a>
+    <a class="bf-stat bf-stat-link" routerLink="/admin/courses">
+      <span class="bf-stat-label">Total Courses</span><span class="bf-stat-value card-title">{{ d.totalCourses }}</span>
+    </a>
+    <a class="bf-stat bf-stat-link" routerLink="/admin/departments">
+      <span class="bf-stat-label">Total Departments</span><span class="bf-stat-value card-title">{{ d.totalDepartments }}</span>
+    </a>
+  </div>
 
-    <div class="row">
-      <div class="col-md-12">
-        <h3>Course Details</h3>
-        <table class="table table-striped table-dark">
-          <thead>
-            <tr><th>Course ID</th><th>Course Name</th><th>Department</th></tr>
-          </thead>
+  <div class="bf-split">
+    <section class="bf-section mb-0" aria-labelledby="courses-title">
+      <div class="bf-section-head">
+        <h2 id="courses-title">Courses</h2>
+        <a routerLink="/admin/courses" class="btn btn-sm btn-quiet">Manage courses</a>
+      </div>
+      <div class="bf-table-wrap">
+        <table class="table align-middle mb-0">
+          <thead><tr><th scope="col" class="bf-num">ID</th><th scope="col">Course</th><th scope="col">Department</th></tr></thead>
           <tbody>
             @for (course of d.courses.items; track course.id) {
-              <tr><td>{{ course.id }}</td><td>{{ course.name }}</td><td>{{ course.departmentName }}</td></tr>
+              <tr><td class="bf-num bf-muted">{{ course.id }}</td><td class="fw-semibold">{{ course.name }}</td><td>{{ course.departmentName }}</td></tr>
             }
           </tbody>
         </table>
-        <app-pagination [page]="d.courses.page" [totalPages]="d.courses.totalPages" (pageChange)="load($event)" />
       </div>
-    </div>
+      <app-pagination [page]="d.courses.page" [totalPages]="d.courses.totalPages" (pageChange)="load($event)" />
+    </section>
 
-    <div class="row mt-4">
-      <div class="col-md-6">
+    <aside class="bf-stack bf-gap-5">
+      <section class="bf-panel" aria-labelledby="popular-title">
+        <h2 id="popular-title" class="bf-panel-title">Most popular course</h2>
         @if (d.mostPopularCourse; as popular) {
-          <h3>Most Popular Course</h3>
-          <p class="text-light">Course: {{ popular.name }}</p>
-          <p class="text-light">Number of Students Enrolled: {{ popular.enrollmentCount }}</p>
+          <p class="m-0 fw-semibold">{{ popular.name }}</p>
+          <p class="m-0 bf-muted bf-caption">{{ popular.enrollmentCount }} {{ popular.enrollmentCount === 1 ? 'student' : 'students' }} enrolled</p>
         } @else {
-          <p class="text-light">No enrollments available.</p>
+          <p class="m-0 bf-muted">No enrollments yet.</p>
         }
-      </div>
-      <div class="col-md-6">
-        <h4>Upcoming Events</h4>
-        <ul class="list-group">
+      </section>
+
+      <section class="bf-panel" aria-labelledby="events-title">
+        <h2 id="events-title" class="bf-panel-title">Upcoming events</h2>
+        <ul class="bf-events">
           @for (event of d.events; track $index) {
-            <li class="bg-dark text-light list-group-item">{{ event.name }}: {{ event.date | date: 'dd MMMM yyyy' }}</li>
+            <li class="bf-event">
+              <span class="bf-date-tile"><strong>{{ event.date | date: 'dd' }}</strong><span>{{ event.date | date: 'MMM' }}</span></span>
+              <span class="bf-row-title">{{ event.name }}</span>
+            </li>
           } @empty {
-            <li class="bg-dark text-light list-group-item">No events.</li>
+            <li class="bf-muted">No events.</li>
           }
         </ul>
-      </div>
-    </div>
-  }
-</div>
+      </section>
+    </aside>
+  </div>
+}

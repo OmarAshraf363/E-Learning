@@ -11,7 +11,7 @@ import { SideNavItem, SidebarShellComponent } from '../shared/sidebar-shell.comp
   selector: 'app-instructor-layout',
   imports: [RouterOutlet, SidebarShellComponent],
   template: `
-    <app-sidebar-shell area="Instructor" home="/instructor" [nav]="nav" contentClass="layout-instructor">
+    <app-sidebar-shell area="Instructor" home="/instructor" [nav]="nav">
       <router-outlet />
     </app-sidebar-shell>
   `,

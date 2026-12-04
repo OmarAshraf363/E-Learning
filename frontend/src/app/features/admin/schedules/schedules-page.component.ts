@@ -7,22 +7,29 @@ import { ScheduleRow, SchedulesApi } from './schedules.api';
 @Component({
   selector: 'app-schedules-page',
   imports: [RouterLink, DatePipe],
-  styleUrl: '../shared/admin-table.scss',
   template: `
-    <div class="container">
-      <h2 class="text-center my-4 text-white">Class Schedule</h2>
-      <a routerLink="/admin/schedules/new" class="btn new-course-btn mb-3"><i class="fas fa-plus"></i> New Schedual</a>
-      <table class="table table-bordered schedule-table">
-        <thead><tr><th>Time</th><th>Day</th><th>Course</th><th>Instructor</th><th>Room</th></tr></thead>
+    <header class="bf-page-head">
+      <div>
+        <h1>Class schedule</h1>
+        <p>{{ schedules().length }} {{ schedules().length === 1 ? 'class' : 'classes' }} a week</p>
+      </div>
+      <a routerLink="/admin/schedules/new" class="btn btn-primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> New schedule</a>
+    </header>
+    <div class="bf-table-wrap">
+      <table class="table table-hover align-middle mb-0">
+        <thead><tr><th scope="col">Day</th><th scope="col">Time</th><th scope="col">Course</th><th scope="col">Instructor</th><th scope="col">Room</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
         <tbody>
           @for (s of schedules(); track s.id) {
-            <tr [routerLink]="['/admin/schedules', s.id]" style="cursor: pointer">
-              <td>{{ s.startTime | date: 'hh:mm a' }} - {{ s.endTime | date: 'hh:mm a' }}</td>
+            <tr>
               <td>{{ s.dayOfWeek }}</td>
-              <td>{{ s.courseName }}</td>
+              <td class="text-nowrap bf-mono">{{ s.startTime | date: 'HH:mm' }}–{{ s.endTime | date: 'HH:mm' }}</td>
+              <td class="fw-semibold">{{ s.courseName }}</td>
               <td>{{ s.instructorName }}</td>
               <td>{{ s.roomName }}</td>
+              <td><div class="bf-actions"><a [routerLink]="['/admin/schedules', s.id]" class="btn btn-sm btn-quiet">Edit</a></div></td>
             </tr>
+          } @empty {
+            <tr><td colspan="6" class="text-center bf-muted py-4">No classes scheduled.</td></tr>
           }
         </tbody>
       </table>

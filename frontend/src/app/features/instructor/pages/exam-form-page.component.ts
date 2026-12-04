@@ -1,7 +1,7 @@
 import { Component, inject, input, OnInit, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { NotifyService } from '../../../core/ui/notify.service';
 import { FormErrorsComponent } from '../../../shared/components/form-errors.component';
@@ -11,32 +11,40 @@ import { InstructorApi } from '../data-access/instructor.api';
 /** Legacy Instructor/Exam/Upsert. Routes: exams/new and exams/:id */
 @Component({
   selector: 'app-exam-form-page',
-  imports: [ReactiveFormsModule, FormErrorsComponent],
+  imports: [ReactiveFormsModule, RouterLink, FormErrorsComponent],
   template: `
-    <div class="container mt-4" style="max-width: 700px">
-      <h4>{{ id() ? 'Edit ' + title() + ' Exam' : 'Create New Exam' }}</h4>
-      <form [formGroup]="form" (ngSubmit)="save()" novalidate>
-        <div class="form-group mb-3">
-          <label for="title" class="control-label">Title</label>
+    <header class="bf-page-head">
+      <div>
+        <nav aria-label="Breadcrumb" class="bf-page-kicker"><a routerLink="/instructor/exams">My Exams</a></nav>
+        <h1>{{ id() ? 'Edit ' + title() + ' Exam' : 'Create New Exam' }}</h1>
+      </div>
+    </header>
+    <form class="bf-panel bf-form bf-form-panel" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="bf-form-grid">
+        <div class="bf-span-all">
+          <label for="title" class="form-label">Title</label>
           <input id="title" formControlName="title" class="form-control" />
           <app-form-errors [control]="form.controls.title" />
         </div>
-        <div class="form-group mb-3">
-          <label for="examDate" class="control-label">ExamDate</label>
+        <div>
+          <label for="examDate" class="form-label">Exam date</label>
           <input id="examDate" type="datetime-local" formControlName="examDate" class="form-control" />
           <app-form-errors [control]="form.controls.examDate" />
         </div>
-        <div class="form-group mb-3">
-          <label for="courseId" class="control-label">Course</label>
-          <select id="courseId" formControlName="courseId" class="form-control">
+        <div>
+          <label for="courseId" class="form-label">Course</label>
+          <select id="courseId" formControlName="courseId" class="form-select">
             <option [ngValue]="null">Select Course</option>
             @for (course of courses(); track course.id) { <option [ngValue]="course.id">{{ course.name }}</option> }
           </select>
           <app-form-errors [control]="form.controls.courseId" />
         </div>
+      </div>
+      <div class="bf-form-actions">
+        <a routerLink="/instructor/exams" class="btn btn-quiet">Cancel</a>
         <button type="submit" class="btn btn-primary" [disabled]="saving()">{{ id() ? 'Save Changes' : 'Create' }}</button>
-      </form>
-    </div>
+      </div>
+    </form>
   `,
 })
 export class ExamFormPageComponent implements OnInit {

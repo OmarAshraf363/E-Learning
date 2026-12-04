@@ -9,39 +9,47 @@ import { ExamQuestions } from '../data-access/instructor.models';
   imports: [RouterLink],
   template: `
     @if (data(); as d) {
-      <div class="container mt-4">
-        <div class="d-flex justify-content-between align-items-center mb-4">
+      <header class="bf-page-head">
+        <div>
+          <nav aria-label="Breadcrumb" class="bf-page-kicker"><a routerLink="/instructor/exams">My Exams</a></nav>
           <h1>Questions for {{ d.examTitle }}</h1>
-          <a [routerLink]="['/instructor/exams', d.examId, 'questions', 'new']" class="btn btn-create btn-success"><i class="fas fa-plus"></i> Create New Question</a>
+          <p>{{ d.questions.length }} {{ d.questions.length === 1 ? 'question' : 'questions' }}. Correct choices are marked in green.</p>
         </div>
-        <div class="row g-3">
+        <a [routerLink]="['/instructor/exams', d.examId, 'questions', 'new']" class="btn btn-primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> Create New Question</a>
+      </header>
+      @if (d.questions.length) {
+        <div class="bf-question-grid">
           @for (question of d.questions; track question.id; let i = $index) {
-            <div class="col-md-6">
-              <div class="card h-100">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                  <span>Question {{ i + 1 }}</span>
-                  <a class="btn btn-sm btn-outline-warning" [routerLink]="['/instructor/exams', d.examId, 'questions', question.id]"><i class="fas fa-edit"></i> Edit</a>
-                </div>
-                <div class="card-body">
-                  <h5 class="card-title">{{ question.questionText }}</h5>
-                  <h6 class="card-subtitle mb-2 text-muted">Choices:</h6>
-                  <ul class="list-group">
-                    @for (choice of question.choices; track $index) {
-                      <li class="list-group-item" [class.list-group-item-success]="choice.isCorrect" [class.list-group-item-secondary]="!choice.isCorrect">
-                        {{ choice.choiceText }} @if (choice.isCorrect) { <span class="badge bg-success ms-2">Correct</span> }
-                      </li>
-                    } @empty {
-                      <p class="text-muted">No choices available for this question.</p>
-                    }
-                  </ul>
-                </div>
+            <article class="bf-panel bf-question">
+              <div class="bf-list-head">
+                <span class="bf-muted">Question {{ i + 1 }}</span>
+                <a class="btn btn-sm btn-quiet" [routerLink]="['/instructor/exams', d.examId, 'questions', question.id]">Edit</a>
               </div>
-            </div>
-          } @empty {
-            <div class="alert alert-info">No questions found for this exam.</div>
+              <h5 class="bf-question-text">{{ question.questionText }}</h5>
+              @if (question.choices.length) {
+                <ul class="bf-choices">
+                  @for (choice of question.choices; track $index) {
+                    <li class="bf-choice" [class.correct]="choice.isCorrect" [class.list-group-item-success]="choice.isCorrect">
+                      <span class="flex-grow-1">{{ choice.choiceText }}</span>
+                      @if (choice.isCorrect) {
+                        <span class="bf-badge bf-badge-success"><i class="fa-solid fa-check" aria-hidden="true"></i> Correct</span>
+                      }
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="bf-muted m-0">No choices available for this question.</p>
+              }
+            </article>
           }
         </div>
-      </div>
+      } @else {
+        <div class="bf-empty">
+          <span class="bf-empty-icon"><i class="fa-solid fa-circle-question" aria-hidden="true"></i></span>
+          <h3>No questions found for this exam.</h3>
+          <p>Add a question with its choices, and mark the correct answer.</p>
+        </div>
+      }
     }
   `,
 })

@@ -151,8 +151,8 @@ const login = async (email, password) => (await call('POST', '/auth/login', null
   await ip.fill('#email', instEmail); await ip.fill('#password', 'Pass@123'); await ip.click('#login-submit');
   await ip.waitForURL((u) => !u.pathname.startsWith('/auth'));
   await ip.goto(`${base}/instructor/assignments?courseId=${course.id}`);
-  await ip.click('a:has-text("Submitions")');
-  await ip.waitForSelector('.modal tr:has-text("Student ' + stamp + '") .badge:text("Late")');
+  await ip.click('button:has-text("Submissions")');
+  await ip.waitForSelector('.modal tr:has-text("Student ' + stamp + '") .bf-badge:text("Late")');
   await ip.fill('input[aria-label="Grade for Student ' + stamp + '"]', '90');
   await ip.fill('input[aria-label="Comment for Student ' + stamp + '"]', 'Good work, but late');
   await ip.click('.modal button:has-text("Grade")');

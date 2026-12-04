@@ -520,3 +520,9 @@
   font-size: 20px;
   color: inherit;
 }
+
+.bf-user-avatar {
+  display: inline-flex;
+  text-decoration: none;
+  border-radius: var(--bf-radius-pill);
+}

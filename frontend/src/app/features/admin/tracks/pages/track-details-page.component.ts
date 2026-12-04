@@ -11,50 +11,38 @@ import { TracksApi } from '../tracks.api';
   imports: [RouterLink, FileUrlPipe, CurrencyPipe],
   template: `
     @if (track(); as t) {
-      <div class="container mt-4">
-        <h2 class="text-white mb-4">Track Details</h2>
-        <div class="card bg-dark text-white mb-4">
-          <div class="card-header d-flex justify-content-between align-items-center">
-            <h3 class="card-title">{{ t.name }}</h3>
-            <a routerLink="/admin/courses/new" [queryParams]="{ trackId: t.id }" class="btn btn-success px-4">
-              <i class="fas fa-plus me-2"></i> New Course
-            </a>
-          </div>
-          <div class="card-body">
-            <dl class="row">
-              <dt class="col-sm-3">Track ID:</dt><dd class="col-sm-9">{{ t.id }}</dd>
-              <dt class="col-sm-3">Description:</dt><dd class="col-sm-9">{{ t.description }}</dd>
-              <dt class="col-sm-3">Number of Courses:</dt><dd class="col-sm-9">{{ t.courses.length }}</dd>
-            </dl>
-          </div>
+      <header class="bf-page-head">
+        <div>
+          <nav aria-label="Breadcrumb" class="bf-page-kicker"><a routerLink="/admin/tracks">Tracks</a></nav>
+          <h1>{{ t.name }}</h1>
+          @if (t.description) { <p class="bf-measure">{{ t.description }}</p> }
         </div>
+        <a routerLink="/admin/courses/new" [queryParams]="{ trackId: t.id }" class="btn btn-primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> New Course</a>
+      </header>
 
-        <h3 class="text-white mb-3">Courses in this Track</h3>
-        <div class="row g-4">
+      <section class="bf-section" aria-labelledby="tc-title">
+        <div class="bf-section-head"><h2 id="tc-title">Courses in this track ({{ t.courses.length }})</h2></div>
+        <div class="bf-cards">
           @for (course of t.courses; track course.id) {
-            <div class="col-lg-5 col-md-6">
-              <div class="card bg-dark text-white">
-                <img [src]="course.cover | fileUrl" alt="Course Cover" class="card-img-top" [routerLink]="['/courses', course.id]" />
-                <div class="card-body">
-                  <dl class="row">
-                    <dt class="col-sm-4">Name:</dt><dd class="col-sm-8">{{ course.name }}</dd>
-                    <dt class="col-sm-4">Instructor:</dt><dd class="col-sm-8">{{ course.instructorName }}</dd>
-                    <dt class="col-sm-4">Price:</dt><dd class="col-sm-8">{{ course.price | currency }}</dd>
-                    <dt class="col-sm-4">Description:</dt><dd class="col-sm-8">{{ course.description }}</dd>
-                  </dl>
-                </div>
+            <article class="bf-card">
+              <a class="bf-cover" [routerLink]="['/courses', course.id]" tabindex="-1" aria-hidden="true">
+                @if (course.cover) { <img [src]="course.cover | fileUrl" alt="" loading="lazy" /> } @else { <span>{{ course.name }}</span> }
+              </a>
+              <div class="bf-card-body">
+                <dl class="bf-details">
+                  <dt>Name</dt><dd class="fw-semibold">{{ course.name }}</dd>
+                  <dt>Instructor</dt><dd>{{ course.instructorName }}</dd>
+                  <dt>Price</dt><dd>{{ course.price | currency }}</dd>
+                </dl>
+                @if (course.description) { <p class="bf-card-meta bf-clamp-3 mt-2">{{ course.description }}</p> }
               </div>
-            </div>
+            </article>
           } @empty {
-            <p class="text-muted">No courses are currently available in this track.</p>
+            <div class="bf-empty"><h3>No courses in this track yet</h3></div>
           }
         </div>
-      </div>
+      </section>
     }
-  `,
-  styles: `
-    .card { border-radius: 10px; overflow: hidden; }
-    .card-img-top { height: 200px; object-fit: cover; cursor: pointer; }
   `,
 })
 export class TrackDetailsPageComponent {

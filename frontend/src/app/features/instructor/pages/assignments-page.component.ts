@@ -68,6 +68,7 @@ export class AssignmentsPageComponent {
   }
 
   openSubmissions(assignment: Assignment): void {
+    this.selected.set(assignment);
     this.submissions.set([]);
     this.api.submissions(assignment.id).subscribe((s) => this.submissions.set(s));
     this.modal.open(this.submissionsTpl(), { size: 'xl', centered: true });

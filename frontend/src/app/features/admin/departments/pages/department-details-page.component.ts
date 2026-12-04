@@ -15,13 +15,6 @@ import { CoursesApi } from '../../courses/courses.api';
   selector: 'app-department-details-page',
   imports: [RouterLink, DatePipe],
   templateUrl: './department-details-page.component.html',
-  styles: `
-    h4 { color: lightgray; }
-    .info-box { background-color: #333; color: #f8f9fa; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,.1); }
-    .info-box h5 { margin-bottom: 10px; font-size: 16px; }
-    .info-box p { font-size: 14px; }
-    .schedule-table tr { cursor: pointer; }
-  `,
 })
 export class DepartmentDetailsPageComponent {
   private readonly api = inject(DepartmentsApi);

@@ -1,7 +1,7 @@
 import { Component, inject, input, OnInit, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { NotifyService } from '../../../../core/ui/notify.service';
 import { FormErrorsComponent } from '../../../../shared/components/form-errors.component';
 import { applyServerErrors } from '../../../../shared/forms.util';
@@ -12,7 +12,7 @@ import { UsersStore } from '../data-access/users.store';
 /** Legacy Admin/User/Upsert (+ the admin variant of the Register page). Route: users/new | users/:id */
 @Component({
   selector: 'app-user-upsert-page',
-  imports: [ReactiveFormsModule, FormErrorsComponent],
+  imports: [ReactiveFormsModule, RouterLink, FormErrorsComponent],
   templateUrl: './user-upsert-page.component.html',
   styles: `
     form input, form select { background: #3d3d3d; color: #eee; }

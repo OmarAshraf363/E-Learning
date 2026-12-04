@@ -27,38 +27,46 @@ function choicesRule(control: AbstractControl): ValidationErrors | null {
   selector: 'app-question-form-page',
   imports: [ReactiveFormsModule, RouterLink, FormErrorsComponent],
   template: `
-    <div class="container mt-4" style="max-width: 800px">
-      <h1>{{ questionId() ? 'Edit Question' : 'Add Question' }}</h1>
-      <form [formGroup]="form" (ngSubmit)="save()" novalidate>
-        <div class="form-group mb-3">
-          <label for="questionText" class="control-label">QuestionText</label>
-          <input id="questionText" formControlName="questionText" class="form-control" />
-          <app-form-errors [control]="form.controls.questionText" />
-        </div>
+    <header class="bf-page-head">
+      <div>
+        <nav aria-label="Breadcrumb" class="bf-page-kicker"><a [routerLink]="['/instructor/exams', id(), 'questions']">Questions</a></nav>
+        <h1>{{ questionId() ? 'Edit Question' : 'Add Question' }}</h1>
+      </div>
+    </header>
+    <form class="bf-panel bf-form bf-form-panel" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div>
+        <label for="questionText" class="form-label">Question</label>
+        <input id="questionText" formControlName="questionText" class="form-control" />
+        <app-form-errors [control]="form.controls.questionText" />
+      </div>
 
-        <h4>Choices</h4>
-        <p class="text-muted small">Add at least two choices and mark the correct answer (more than one can be correct).</p>
-        @for (choice of form.controls.choices.controls; track choice; let i = $index) {
-          <div class="d-flex align-items-center gap-2 mb-2" [formGroup]="choice">
-            <label class="text-nowrap">Choice {{ i + 1 }}</label>
-            <input type="text" formControlName="choiceText" class="form-control" />
-            <div class="form-check text-nowrap">
-              <input type="checkbox" formControlName="isCorrect" class="form-check-input" [id]="'correct-' + i" />
-              <label class="form-check-label" [for]="'correct-' + i">Correct</label>
+      <div>
+        <h2 class="bf-form-section-title">Choices</h2>
+        <p class="bf-muted small mb-3">Add at least two choices and mark the correct answer (more than one can be correct).</p>
+        <div class="bf-choices">
+          @for (choice of form.controls.choices.controls; track choice; let i = $index) {
+            <div class="bf-choice" [class.correct]="choice.controls.isCorrect.value" [formGroup]="choice">
+              <label class="text-nowrap bf-muted" [for]="'choice-' + i">Choice {{ i + 1 }}</label>
+              <input type="text" formControlName="choiceText" class="form-control" [id]="'choice-' + i" />
+              <div class="form-check text-nowrap m-0">
+                <input type="checkbox" formControlName="isCorrect" class="form-check-input" [id]="'correct-' + i" />
+                <label class="form-check-label" [for]="'correct-' + i">Correct</label>
+              </div>
+              <button type="button" class="bf-icon-action" title="Remove choice" (click)="form.controls.choices.removeAt(i)">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+              </button>
             </div>
-            <button type="button" class="btn btn-outline-danger btn-sm" (click)="form.controls.choices.removeAt(i)"><i class="fas fa-times"></i></button>
-          </div>
-        }
-
-        <app-form-errors [control]="form.controls.choices" />
-
-        <div class="d-flex gap-2 mt-3">
-          <button type="button" class="btn btn-secondary" (click)="addChoice()">Add Choice</button>
-          <button type="submit" class="btn btn-primary" [disabled]="saving()">Save</button>
-          <a [routerLink]="['/instructor/exams', id(), 'questions']" class="btn btn-secondary">Cancel</a>
+          }
         </div>
-      </form>
-    </div>
+        <app-form-errors [control]="form.controls.choices" />
+        <button type="button" class="btn btn-sm btn-quiet mt-2" (click)="addChoice()"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add Choice</button>
+      </div>
+
+      <div class="bf-form-actions">
+        <a [routerLink]="['/instructor/exams', id(), 'questions']" class="btn btn-quiet">Cancel</a>
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">Save</button>
+      </div>
+    </form>
   `,
 })
 export class QuestionFormPageComponent implements OnInit {

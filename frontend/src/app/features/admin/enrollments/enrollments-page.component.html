@@ -1,61 +1,64 @@
-@if (success()) { <div class="alert alert-success">{{ success() }}</div> }
-@if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
-
-<div class="container mt-4 text-light">
-  <h2 class="text-center mb-4">Enroll Students in Courses</h2>
-
-  <div class="row">
-    <div class="col-md-6">
-      <form [formGroup]="form" (ngSubmit)="enroll()" novalidate>
-        <div class="form-group mb-2">
-          <label for="email">Student Email</label>
-          <input id="email" type="email" formControlName="email" class="form-control" placeholder="Enter student email" />
-          <app-form-errors [control]="form.controls.email" />
-        </div>
-        <div class="form-group mb-2">
-          <label for="course">Course</label>
-          <select id="course" formControlName="courseId" class="form-control">
-            <option [ngValue]="null">-- Select Course --</option>
-            @for (course of courses(); track course.id) { <option [ngValue]="course.id">{{ course.name }}</option> }
-          </select>
-          <app-form-errors [control]="form.controls.courseId" />
-        </div>
-        <button type="submit" class="btn btn-primary mt-2">Enroll via Email</button>
-      </form>
-    </div>
-
-    <div class="col-md-6 text-center">
-      <h4>Other Enrollment Methods</h4>
-      <button type="button" class="btn btn-success mt-3" (click)="openCsv()">Enroll via CSV File</button>
-    </div>
+<header class="bf-page-head">
+  <div>
+    <h1>Enrollments</h1>
+    <p>Enroll a student by email, or many at once from a CSV file.</p>
   </div>
+  <button type="button" class="btn btn-secondary" (click)="openCsv()"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> Enroll via CSV File</button>
+</header>
 
-  @if (overview(); as o) {
-    <div class="mt-5">
-      <h4>Total Enrollments: {{ o.totalEnrollments }}</h4>
-      <table class="table table-striped mt-3">
-        <thead><tr><th>Student</th><th>Course</th></tr></thead>
+@if (success()) { <div class="alert alert-success" role="status">{{ success() }}</div> }
+@if (error()) { <div class="alert alert-danger" role="alert">{{ error() }}</div> }
+
+<div class="bf-split">
+  <section class="bf-section mb-0" aria-labelledby="latest-title">
+    <div class="bf-section-head">
+      <h2 id="latest-title">Latest enrollments</h2>
+      @if (overview(); as o) { <span class="bf-badge bf-badge-brand">{{ o.totalEnrollments }} in total</span> }
+    </div>
+    <div class="bf-table-wrap">
+      <table class="table align-middle mb-0">
+        <thead><tr><th scope="col">Student</th><th scope="col">Course</th></tr></thead>
         <tbody>
-          @for (e of o.latest; track e.id) {
-            <tr><td>{{ e.studentEmail }}</td><td>{{ e.courseName }}</td></tr>
+          @for (e of overview()?.latest ?? []; track e.id) {
+            <tr><td>{{ e.studentEmail }}</td><td class="fw-semibold">{{ e.courseName }}</td></tr>
+          } @empty {
+            <tr><td colspan="2" class="text-center bf-muted py-4">No enrollments yet.</td></tr>
           }
         </tbody>
       </table>
     </div>
-  }
+  </section>
+
+  <form class="bf-panel bf-form" [formGroup]="form" (ngSubmit)="enroll()" novalidate aria-labelledby="enroll-title">
+    <h2 id="enroll-title" class="bf-panel-title m-0">Enroll a student</h2>
+    <div>
+      <label for="email" class="form-label">Student email</label>
+      <input id="email" type="email" formControlName="email" class="form-control" placeholder="student@example.com" />
+      <app-form-errors [control]="form.controls.email" />
+    </div>
+    <div>
+      <label for="course" class="form-label">Course</label>
+      <select id="course" formControlName="courseId" class="form-select">
+        <option [ngValue]="null">Select a course</option>
+        @for (course of courses(); track course.id) { <option [ngValue]="course.id">{{ course.name }}</option> }
+      </select>
+      <app-form-errors [control]="form.controls.courseId" />
+    </div>
+    <button type="submit" class="btn btn-primary">Enroll via Email</button>
+  </form>
 </div>
 
 <ng-template #csvModal let-modal>
   <div class="modal-header">
-    <h5 class="modal-title">Enroll via CSV File</h5>
+    <h2 class="modal-title">Enroll from a CSV file</h2>
     <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
   </div>
-  <div class="modal-body">
-    <p>Upload a CSV file where each line is: <code>studentId (or email),courseId</code></p>
-    <div class="form-group mb-3">
-      <label for="csvFile">Choose CSV File</label>
+  <div class="modal-body bf-form">
+    <p class="m-0">Each line is <code>studentId or email,courseId</code>. Students already enrolled are skipped.</p>
+    <div>
+      <label for="csvFile" class="form-label">CSV file</label>
       <input id="csvFile" type="file" accept=".csv,text/csv" class="form-control" (change)="onCsvSelected($event)" />
     </div>
-    <button type="button" class="btn btn-success" (click)="uploadCsv()">Upload</button>
+    <button type="button" class="btn btn-primary align-self-start" (click)="uploadCsv()">Upload</button>
   </div>
 </ng-template>

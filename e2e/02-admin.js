@@ -47,7 +47,7 @@ const png = { name: 'cover.png', mimeType: 'image/png', buffer: Buffer.from('iVB
   step('department edited');
   await noSwal();
   await p.locator('tr', { hasText: dept + 'X' }).locator('a:has-text("Details")').click();
-  await p.waitForSelector(`text=${dept}X Details`);
+  await p.waitForSelector(`h1:text("${dept}X")`);
   step('department details page');
 
   // Track create

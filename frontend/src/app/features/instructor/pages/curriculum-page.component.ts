@@ -19,7 +19,6 @@ import {
   selector: 'app-curriculum-page',
   imports: [RouterLink, DatePipe, FileUrlPipe],
   templateUrl: './curriculum-page.component.html',
-  styleUrl: './curriculum-page.component.scss',
 })
 export class CurriculumPageComponent {
   private readonly api = inject(InstructorApi);

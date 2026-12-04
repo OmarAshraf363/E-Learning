@@ -10,7 +10,6 @@ import { DepartmentsStore } from '../departments.store';
   selector: 'app-departments-page',
   imports: [RouterLink],
   templateUrl: './departments-page.component.html',
-  styleUrl: '../../shared/admin-table.scss',
 })
 export class DepartmentsPageComponent {
   readonly store = inject(DepartmentsStore);

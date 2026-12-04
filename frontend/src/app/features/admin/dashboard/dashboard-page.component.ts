@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ApiClient } from '../../../core/api/api-client';
 import { PagedResult } from '../../../core/models/paged-result';
 import { PaginationComponent } from '../../../shared/components/pagination.component';
@@ -14,16 +15,11 @@ interface AdminDashboard {
   events: { name: string; date: string }[];
 }
 
-/** Legacy Admin/DashBoard/Index. */
+/** Admin dashboard: totals, the courses table, the most popular course and upcoming events. */
 @Component({
   selector: 'app-dashboard-page',
-  imports: [DatePipe, PaginationComponent],
+  imports: [DatePipe, RouterLink, PaginationComponent],
   templateUrl: './dashboard-page.component.html',
-  styles: `
-    table tr { color: #ccc; }
-    .card { box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); border-radius: 10px; }
-    h3, h4 { color: #eee; }
-  `,
 })
 export class DashboardPageComponent {
   private readonly api = inject(ApiClient);

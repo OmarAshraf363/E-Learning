@@ -14,35 +14,32 @@ import { TracksStore } from '../tracks.store';
   template: `
     <form [formGroup]="form" (ngSubmit)="save()" novalidate>
       <div class="modal-header">
-        <h5 class="modal-title">{{ id ? 'Edit ' + name() + ' Track' : 'Create New Track' }}</h5>
+        <h2 class="modal-title">{{ id ? 'Edit ' + name() : 'New track' }}</h2>
         <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
       </div>
-      <div class="modal-body">
-        @for (message of generalErrors(); track message) { <div class="text-danger">{{ message }}</div> }
-        <div class="form-group mb-2">
-          <label for="t-name" class="control-label">Name</label>
+      <div class="modal-body bf-form">
+        @for (message of generalErrors(); track message) { <div class="alert alert-danger m-0" role="alert">{{ message }}</div> }
+        <div>
+          <label for="t-name" class="form-label">Name</label>
           <input id="t-name" formControlName="name" class="form-control" />
           <app-form-errors [control]="form.controls.name" />
         </div>
-        <div class="form-group mb-2">
-          <label for="t-cover" class="control-label">Cover</label>
+        <div>
+          <label for="t-desc" class="form-label">Description</label>
+          <textarea id="t-desc" formControlName="description" class="form-control" rows="3"></textarea>
+          <app-form-errors [control]="form.controls.description" />
+        </div>
+        <div>
+          <label for="t-cover" class="form-label">Cover image</label>
           <input id="t-cover" type="file" accept="image/*" class="form-control" (change)="onFile($event)" />
           <app-form-errors [control]="form.controls.cover" />
         </div>
-        <div class="form-group mb-2">
-          <label for="t-desc" class="control-label">Description</label>
-          <input id="t-desc" formControlName="description" class="form-control" />
-          <app-form-errors [control]="form.controls.description" />
-        </div>
       </div>
       <div class="modal-footer">
+        <button type="button" class="btn btn-quiet" (click)="modal.dismiss()">Cancel</button>
         <button type="submit" class="btn btn-primary" [disabled]="saving()">{{ id ? 'Save Changes' : 'Create' }}</button>
-        <button type="button" class="btn btn-secondary" (click)="modal.dismiss()">Close</button>
       </div>
     </form>
-  `,
-  styles: `
-    .form-group input { background-color: #303030; color: lightgray; }
   `,
 })
 export class TrackFormModalComponent implements OnInit {

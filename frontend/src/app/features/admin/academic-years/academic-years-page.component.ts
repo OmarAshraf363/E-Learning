@@ -19,21 +19,30 @@ export class AcademicYearsStore extends CrudStore<AcademicYear, AcademicYearRequ
   selector: 'app-academic-years-page',
   imports: [ReactiveFormsModule, FormErrorsComponent],
   template: `
-    <div class="container mt-4">
-      <h2 class="text-center text-white">Academic Years</h2>
-      <button type="button" class="btn btn-primary mb-3" (click)="open()">Add New Academic Year</button>
-      <table class="table table-bordered">
-        <thead><tr><th>ID</th><th>Year</th><th>Actions</th></tr></thead>
+    <header class="bf-page-head">
+      <div>
+        <h1>Academic years</h1>
+        <p>Used by the class schedules.</p>
+      </div>
+      <button type="button" class="btn btn-primary" (click)="open()"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add New Academic Year</button>
+    </header>
+    <div class="bf-table-wrap bf-form-panel">
+      <table class="table align-middle mb-0">
+        <thead><tr><th scope="col" class="bf-num">ID</th><th scope="col">Year</th><th scope="col" class="text-end">Actions</th></tr></thead>
         <tbody>
           @for (year of store.items(); track year.id) {
             <tr>
-              <td>{{ year.id }}</td>
-              <td>{{ year.yearName }}</td>
-              <td class="d-flex gap-1">
-                <button type="button" class="btn btn-warning" (click)="open(year)">Edit</button>
-                <button type="button" class="btn btn-danger" (click)="remove(year.id)">Delete</button>
+              <td class="bf-num bf-muted">{{ year.id }}</td>
+              <td class="fw-semibold">{{ year.yearName }}</td>
+              <td>
+                <div class="bf-actions">
+                  <button type="button" class="btn btn-sm btn-quiet" (click)="open(year)">Edit</button>
+                  <button type="button" class="btn btn-sm btn-quiet text-danger" (click)="remove(year.id)">Delete</button>
+                </div>
               </td>
             </tr>
+          } @empty {
+            <tr><td colspan="3" class="text-center bf-muted py-4">No academic years yet.</td></tr>
           }
         </tbody>
       </table>
@@ -41,17 +50,18 @@ export class AcademicYearsStore extends CrudStore<AcademicYear, AcademicYearRequ
 
     <ng-template #formModal>
       <form [formGroup]="form" (ngSubmit)="save()" novalidate>
-        <div class="modal-header"><h2 class="text-center">{{ editingId() ? 'Edit Academic Year' : 'Create New Academic Year' }}</h2></div>
+        <div class="modal-header">
+          <h2 class="modal-title">{{ editingId() ? 'Edit academic year' : 'New academic year' }}</h2>
+          <button type="button" class="btn-close" aria-label="Close" (click)="modalRef?.dismiss()"></button>
+        </div>
         <div class="modal-body">
-          <div class="form-group">
-            <label for="yearName">YearName</label>
-            <input id="yearName" formControlName="yearName" class="form-control bg-dark text-light" placeholder="Like This 2020-2021" />
-            <app-form-errors [control]="form.controls.yearName" />
-          </div>
+          <label for="yearName" class="form-label">Year</label>
+          <input id="yearName" formControlName="yearName" class="form-control" placeholder="2020-2021" />
+          <app-form-errors [control]="form.controls.yearName" />
         </div>
         <div class="modal-footer">
+          <button type="button" class="btn btn-quiet" (click)="modalRef?.dismiss()">Cancel</button>
           <button type="submit" class="btn btn-primary">{{ editingId() ? 'Update' : 'Create' }}</button>
-          <button type="button" class="btn btn-secondary" (click)="modalRef?.dismiss()">Cancel</button>
         </div>
       </form>
     </ng-template>

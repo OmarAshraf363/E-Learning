@@ -1,0 +1,303 @@
+// Instructor and admin workspace: toolbars, forms, list cards.
+// Reference: Key Screens "InstructorGrading" and "AdminUsers" artboards.
+
+.bf-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--bf-space-3);
+  margin-block-end: var(--bf-space-4);
+}
+
+.bf-search-field {
+  position: relative;
+  flex: 1;
+  min-inline-size: 220px;
+  max-inline-size: 360px;
+  margin: 0;
+}
+
+.bf-search-field > i {
+  position: absolute;
+  inset-inline-start: 14px;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  color: var(--bf-ink-muted);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.bf-search-field .form-control {
+  padding-inline-start: 38px;
+}
+
+.bf-form-panel {
+  max-inline-size: 880px;
+}
+
+.bf-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: var(--bf-space-4) var(--bf-space-5);
+}
+
+.bf-form-grid .bf-span-all {
+  grid-column: 1 / -1;
+}
+
+.bf-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--bf-space-2);
+  padding-block-start: var(--bf-space-4);
+  border-block-start: 1px solid var(--bf-line);
+}
+
+.bf-form-section-title {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  margin: 0;
+}
+
+// Description lists in detail panels
+.bf-details {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--bf-space-2) var(--bf-space-5);
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.bf-details dt {
+  font-weight: 500;
+  color: var(--bf-ink-muted);
+}
+
+.bf-details dd {
+  margin: 0;
+}
+
+.bf-thumb {
+  inline-size: 64px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--bf-radius-sm);
+  background: var(--bf-brand-soft);
+}
+
+a.bf-stat-link {
+  text-decoration: none;
+}
+
+a.bf-stat-link:hover {
+  border-color: var(--bf-line-strong);
+}
+
+.bf-thumb-lg {
+  inline-size: 112px;
+}
+
+.bf-list-editors > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bf-space-2);
+}
+
+.bf-list-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--bf-space-2);
+}
+
+// A labelled select in a toolbar (pick a course)
+.bf-toolbar-field {
+  flex: 1;
+  min-inline-size: min(100%, 260px);
+  max-inline-size: 400px;
+}
+
+// Exam questions (instructor)
+.bf-question-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: var(--bf-space-4);
+  align-items: start;
+}
+
+.bf-question-grid .bf-question + .bf-question {
+  margin-block-start: 0;
+}
+
+// Assignments by section (instructor)
+.bf-assign-sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bf-space-4);
+}
+
+.bf-assign-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--bf-space-3);
+  padding: var(--bf-space-3) var(--bf-space-4);
+  border-block-end: 1px solid var(--bf-line);
+}
+
+.bf-assign-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.bf-assign-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bf-space-3);
+  padding: var(--bf-space-3) var(--bf-space-4);
+}
+
+.bf-assign-row + .bf-assign-row {
+  border-block-start: 1px solid var(--bf-line);
+}
+
+.bf-assign-icon {
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: var(--bf-radius-sm);
+  background: var(--bf-brand-soft);
+  color: var(--bf-brand);
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+
+.bf-assign-text {
+  flex: 1;
+  min-inline-size: 180px;
+  display: flex;
+  flex-direction: column;
+}
+
+.bf-assign-none {
+  padding: var(--bf-space-3) var(--bf-space-4);
+}
+
+.bf-grade-cell {
+  inline-size: 96px;
+}
+
+// Curriculum manager (instructor)
+.bf-curriculum {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bf-space-4);
+}
+
+.bf-curr-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--bf-space-3);
+  padding: var(--bf-space-4);
+  border-block-end: 1px solid var(--bf-line);
+}
+
+.bf-curr-num {
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: var(--bf-radius-pill);
+  background: var(--bf-brand-soft);
+  color: var(--bf-brand);
+  display: inline-grid;
+  place-items: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+
+.bf-curr-title {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.bf-curr-tools {
+  display: flex;
+  gap: var(--bf-space-1);
+  flex: none;
+}
+
+.bf-curr-tools .bf-icon-action:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.bf-curr-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: var(--bf-space-4) var(--bf-space-5);
+  padding: var(--bf-space-4);
+}
+
+.bf-curr-block {
+  min-inline-size: 0;
+}
+
+.bf-curr-label {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--bf-ink-muted);
+  margin: 0 0 var(--bf-space-2);
+}
+
+.bf-curr-item {
+  display: flex;
+  align-items: center;
+  gap: var(--bf-space-2);
+  padding-block: 2px;
+}
+
+.bf-curr-item a {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.bf-curr-icon {
+  color: var(--bf-brand);
+  inline-size: 18px;
+  text-align: center;
+  flex: none;
+}
+
+.bf-curr-none {
+  color: var(--bf-ink-muted);
+  font-size: 14px;
+  margin: 0;
+}
+
+.bf-curr-table td {
+  padding-inline: 0 var(--bf-space-2);
+}
+
+.bf-curr-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bf-space-2);
+  padding: var(--bf-space-3) var(--bf-space-4);
+  border-block-start: 1px solid var(--bf-line);
+  background: var(--bf-surface-sunken, var(--bf-surface));
+}
+
+.bf-curr-table tr:last-child td {
+  border-block-end: 0;
+}

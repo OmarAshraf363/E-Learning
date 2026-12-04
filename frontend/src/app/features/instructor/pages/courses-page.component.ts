@@ -17,35 +17,52 @@ import { InstructorCourseRow } from '../data-access/instructor.models';
   selector: 'app-instructor-courses-page',
   imports: [RouterLink, PaginationComponent],
   template: `
-    <div class="container mt-5">
-      <div class="courses-header d-flex align-items-center justify-content-between">
-        <h1 class="mb-4">Courses</h1>
-        <a routerLink="/instructor/courses/new" class="btn btn-dark">New Course</a>
+    <header class="bf-page-head">
+      <div>
+        <h1>Courses</h1>
+        <p>Edit a course, manage its curriculum or add a new section.</p>
       </div>
-      @if (result(); as r) {
-        @if (r.items.length) {
-          <table class="table table-striped">
-            <thead><tr><th>Course Name</th><th>Students Enrolled</th><th>Process</th><th>Actions</th></tr></thead>
+      <a routerLink="/instructor/courses/new" class="btn btn-primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> New Course</a>
+    </header>
+    @if (result(); as r) {
+      @if (r.items.length) {
+        <div class="bf-table-wrap">
+          <table class="table align-middle mb-0">
+            <thead>
+              <tr>
+                <th scope="col">Course Name</th><th scope="col" class="bf-num">Students Enrolled</th>
+                <th scope="col">Curriculum</th><th scope="col" class="text-end">Actions</th>
+              </tr>
+            </thead>
             <tbody>
               @for (course of r.items; track course.id) {
                 <tr>
-                  <td>{{ course.name }}</td>
-                  <td class="text-center">{{ course.studentsEnrolled }}</td>
-                  <td><a [routerLink]="['/instructor/courses', course.id, 'curriculum']" class="btn btn-outline-info">View</a></td>
-                  <td class="d-flex gap-1">
-                    <button type="button" class="btn btn-dark" (click)="addSection(course.id)">Add-Process</button>
-                    <a [routerLink]="['/instructor/courses', course.id]" class="btn btn-outline-secondary"><i class="fas fa-edit"></i></a>
+                  <td class="fw-semibold">{{ course.name }}</td>
+                  <td class="bf-num">{{ course.studentsEnrolled }}</td>
+                  <td><a [routerLink]="['/instructor/courses', course.id, 'curriculum']" class="btn btn-sm btn-quiet">View</a></td>
+                  <td>
+                    <div class="bf-actions">
+                      <button type="button" class="btn btn-sm btn-quiet" (click)="addSection(course.id)" title="Add a curriculum section">
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i> Add-Process
+                      </button>
+                      <a [routerLink]="['/instructor/courses', course.id]" class="btn btn-sm btn-quiet">Edit</a>
+                    </div>
                   </td>
                 </tr>
               }
             </tbody>
           </table>
-          <app-pagination [page]="r.page" [totalPages]="r.totalPages" (pageChange)="goTo($event)" />
-        } @else {
-          <div class="alert alert-info" role="alert">You have no courses.</div>
-        }
+        </div>
+        <app-pagination [page]="r.page" [totalPages]="r.totalPages" (pageChange)="goTo($event)" />
+      } @else {
+        <div class="bf-empty">
+          <span class="bf-empty-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
+          <h3>You have no courses.</h3>
+          <p>Create your first course, then add sections, videos and quizzes to it.</p>
+          <a routerLink="/instructor/courses/new" class="btn btn-primary">New Course</a>
+        </div>
       }
-    </div>
+    }
   `,
 })
 export class CoursesPageComponent {

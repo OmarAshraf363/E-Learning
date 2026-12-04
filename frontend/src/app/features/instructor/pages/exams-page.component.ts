@@ -12,55 +12,72 @@ import { ExamResultRow, ExamRow } from '../data-access/instructor.models';
   selector: 'app-exams-page',
   imports: [RouterLink, DatePipe],
   template: `
-    <div class="container mt-4">
-      <div class="d-flex justify-content-between align-items-center">
-        <div>
-          <h1 class="display-4">My Exams</h1>
-          <p class="lead">Here is a list of exams that you have created.</p>
-        </div>
-        <a routerLink="/instructor/exams/new" class="btn btn-dark"><i class="fas fa-plus"></i> New Exam</a>
+    <header class="bf-page-head">
+      <div>
+        <h1>My Exams</h1>
+        <p>Quizzes and exams you created, with their questions and results.</p>
       </div>
-      @if (exams().length) {
-        <table class="table table-hover table-bordered">
-          <thead class="thead-dark"><tr><th>Exam Title</th><th>Course</th><th>Exam Date</th><th>Total Questions</th><th>Actions</th></tr></thead>
+      <a routerLink="/instructor/exams/new" class="btn btn-primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> New Exam</a>
+    </header>
+    @if (exams().length) {
+      <div class="bf-table-wrap">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th scope="col">Exam Title</th><th scope="col">Course</th><th scope="col">Exam Date</th>
+              <th scope="col" class="bf-num">Questions</th><th scope="col" class="text-end">Actions</th>
+            </tr>
+          </thead>
           <tbody>
             @for (exam of exams(); track exam.id) {
               <tr>
-                <td>{{ exam.title }}</td>
+                <td class="fw-semibold">{{ exam.title }}</td>
                 <td>{{ exam.courseName }}</td>
-                <td>{{ exam.examDate | date: 'dd MMM yyyy' }}</td>
-                <td>{{ exam.totalQuestions }}</td>
-                <td class="d-flex gap-1">
-                  <a [routerLink]="['/instructor/exams', exam.id, 'questions']" class="btn btn-info btn-sm"><i class="fas fa-eye"></i> View</a>
-                  <a [routerLink]="['/instructor/exams', exam.id]" class="btn btn-warning btn-sm"><i class="fas fa-edit"></i> Edit</a>
-                  <button type="button" class="btn btn-success btn-sm" (click)="openResults(exam)"><i class="fas fa-chart-bar"></i> Results</button>
-                  <button type="button" class="btn btn-danger btn-sm" (click)="remove(exam.id)"><i class="fas fa-trash"></i> Delete</button>
+                <td class="bf-muted">{{ exam.examDate | date: 'dd MMM yyyy' }}</td>
+                <td class="bf-num">{{ exam.totalQuestions }}</td>
+                <td>
+                  <div class="bf-actions">
+                    <a [routerLink]="['/instructor/exams', exam.id, 'questions']" class="btn btn-sm btn-quiet">Questions</a>
+                    <button type="button" class="btn btn-sm btn-quiet" (click)="openResults(exam)">Results</button>
+                    <a [routerLink]="['/instructor/exams', exam.id]" class="btn btn-sm btn-quiet">Edit</a>
+                    <button type="button" class="btn btn-sm btn-quiet text-danger" (click)="remove(exam.id)">Delete</button>
+                  </div>
                 </td>
               </tr>
             }
           </tbody>
         </table>
-      } @else {
-        <div class="alert alert-info">No exams found. <a routerLink="/instructor/exams/new" class="alert-link">Create a new exam</a>.</div>
-      }
-    </div>
+      </div>
+    } @else {
+      <div class="bf-empty">
+        <span class="bf-empty-icon"><i class="fa-solid fa-clipboard-question" aria-hidden="true"></i></span>
+        <h3>No exams yet</h3>
+        <p>Create an exam, then add its questions.</p>
+        <a routerLink="/instructor/exams/new" class="btn btn-primary">New Exam</a>
+      </div>
+    }
 
     <ng-template #resultsModal let-modal>
       <div class="modal-header">
-        <h5 class="modal-title">Results: {{ resultsTitle() }}</h5>
+        <h2 class="modal-title h5">Results: {{ resultsTitle() }}</h2>
         <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
       </div>
       <div class="modal-body">
-        <table class="table table-bordered table-striped align-middle" id="exam-results">
-          <thead class="table-dark"><tr><th>Student</th><th>Email</th><th>Score</th><th>Submitted</th></tr></thead>
-          <tbody>
-            @for (r of results(); track $index) {
-              <tr><td>{{ r.studentName ?? '—' }}</td><td>{{ r.studentEmail }}</td><td>{{ r.score }}%</td><td>{{ r.submittedAt | date: 'yyyy-MM-dd HH:mm' }}</td></tr>
-            } @empty {
-              <tr><td colspan="4">No student took this exam yet.</td></tr>
-            }
-          </tbody>
-        </table>
+        <div class="bf-table-wrap">
+          <table class="table align-middle mb-0" id="exam-results">
+            <thead><tr><th scope="col">Student</th><th scope="col">Email</th><th scope="col" class="bf-num">Score</th><th scope="col">Submitted</th></tr></thead>
+            <tbody>
+              @for (r of results(); track $index) {
+                <tr>
+                  <td class="fw-semibold">{{ r.studentName ?? '—' }}</td><td>{{ r.studentEmail }}</td>
+                  <td class="bf-num">{{ r.score }}%</td><td class="bf-muted">{{ r.submittedAt | date: 'yyyy-MM-dd HH:mm' }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="4" class="text-center bf-muted py-4">No student took this exam yet.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </div>
     </ng-template>
   `,

@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { NotifyService } from '../../../core/ui/notify.service';
 import { FormErrorsComponent } from '../../../shared/components/form-errors.component';
@@ -12,15 +12,8 @@ import { SchedulesApi } from './schedules.api';
 /** Legacy Admin/Schedule/UpSert. Routes: schedules/new and schedules/:id */
 @Component({
   selector: 'app-schedule-upsert-page',
-  imports: [ReactiveFormsModule, FormErrorsComponent],
+  imports: [ReactiveFormsModule, RouterLink, FormErrorsComponent],
   templateUrl: './schedule-upsert-page.component.html',
-  styles: `
-    .card { background-color: #1e1e1e; color: #f8f9fa; border: none; border-radius: 10px; }
-    .card-header { background-color: #2d2d2d; }
-    .form-label, .section-title { color: #adb5bd; }
-    .section-title { font-weight: 600; margin-bottom: 1rem; }
-    .form-control, .form-select { background-color: #2b2b2b; color: #f8f9fa; border-color: #444; }
-  `,
 })
 export class ScheduleUpsertPageComponent implements OnInit {
   private readonly api = inject(SchedulesApi);

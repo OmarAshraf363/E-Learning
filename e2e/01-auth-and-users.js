@@ -39,8 +39,8 @@ const base = process.env.BASE_URL || 'http://localhost:4200';
 
   // 3) Lock that user
   const row = p.locator('tr', { hasText: email });
-  await row.locator('button:has-text("Lock")').click();
-  await row.locator('button:has-text("Unlock")').waitFor();
+  await row.locator('button[title="Lock"]').click();
+  await row.locator('button[title="Unlock"]').waitFor();
   step('locked user');
 
   // 3b) Instructor linked to a department (second plan); the department list is for instructors only

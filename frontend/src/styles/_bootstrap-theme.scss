@@ -375,6 +375,11 @@ textarea.form-control {
   border-color: var(--bf-line);
 }
 
+.table > thead > tr > th.bf-num,
+.table > thead > tr > th.text-end {
+  text-align: end;
+}
+
 .table-responsive,
 .bf-table-wrap {
   background: var(--bf-surface-raised);

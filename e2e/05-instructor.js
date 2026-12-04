@@ -129,9 +129,9 @@ const png = { name: 'cover.png', mimeType: 'image/png', buffer: Buffer.from('iVB
   await p.goto(base + '/instructor/assignments');
   await p.waitForSelector('text=Please select a Course.');
   await p.selectOption('#courseId', { label: course });
-  await p.waitForSelector('text=HW 1 (Due:');
-  await p.click('a:has-text("Submitions")');
-  await p.waitForSelector('text=No found any submitions');
+  await p.waitForSelector('.bf-assign-row:has-text("HW 1"):has-text("(Due:")');
+  await p.click('button:has-text("Submissions")');
+  await p.waitForSelector('text=No submissions yet.');
   step('assignments page + submissions modal');
   await p.keyboard.press('Escape');
   await p.waitForSelector('.modal', { state: 'detached' });
@@ -145,9 +145,9 @@ const png = { name: 'cover.png', mimeType: 'image/png', buffer: Buffer.from('iVB
   await p.click('.modal-footer button[type=submit]');
   await p.waitForSelector('h5:text("Week 2")');
   await noSwal();
-  const sectionTitles = () => p.locator('.list-group > li h5').allInnerTexts();
+  const sectionTitles = () => p.locator('.bf-curriculum > li h5').allInnerTexts();
   await p.locator('li', { has: p.locator('h5:text("Week 2")') }).locator('button[title="Move up"]').click();
-  await p.waitForFunction(() => document.querySelector('.list-group > li h5')?.textContent === 'Week 2');
+  await p.waitForFunction(() => document.querySelector('.bf-curriculum > li h5')?.textContent === 'Week 2');
   step('section moved up: ' + (await sectionTitles()).join(' > '));
 
   await p.locator('li', { has: p.locator('h5:text("Week 1")') }).locator('button[title="Delete section"]').click();

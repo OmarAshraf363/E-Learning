@@ -14,10 +14,15 @@ import { CourseStudent } from '../data-access/instructor.models';
   selector: 'app-students-page',
   imports: [FileUrlPipe],
   template: `
-    <div class="container mt-4">
-      <h2 class="mb-4"><i class="fas fa-users-cog"></i> Manage Students</h2>
-      <div class="mb-4" style="max-width: 400px">
-        <label for="course" class="form-label">Select Course</label>
+    <header class="bf-page-head">
+      <div>
+        <h1>Students</h1>
+        <p>Pick a course to see who is enrolled and send them feedback.</p>
+      </div>
+    </header>
+    <div class="bf-toolbar">
+      <div class="bf-toolbar-field">
+        <label for="course" class="form-label">Course</label>
         <select id="course" class="form-select" (change)="selectCourse($any($event.target).value)">
           <option value="">-- Select Course --</option>
           @for (course of courses(); track course.id) {
@@ -25,23 +30,44 @@ import { CourseStudent } from '../data-access/instructor.models';
           }
         </select>
       </div>
-
-      <div class="row g-4">
-        @for (student of students(); track student.id) {
-          <div class="col-md-4 col-lg-3">
-            <div class="card student-card text-center p-3 h-100 shadow-sm">
-              <img [src]="student.picture | fileUrl: 'images/default-avatar.svg'" alt="Avatar" class="rounded-circle mx-auto mb-3" style="width: 90px; height: 90px; object-fit: cover" />
-              <h5 class="fw-bold">{{ student.fullName }}</h5>
-              <p class="mb-1"><i class="fas fa-envelope text-info"></i> {{ student.email }}</p>
-              <p class="mb-2"><i class="fas fa-graduation-cap text-warning"></i> GPA: <strong>{{ student.gpa }}</strong></p>
-              <button type="button" class="btn btn-dark btn-sm mt-2" (click)="feedback(student)"><i class="fas fa-comment-alt"></i> Add Feedback</button>
-            </div>
-          </div>
-        } @empty {
-          @if (courseId()) { <div class="alert alert-info">No students enrolled in this course.</div> }
-        }
-      </div>
     </div>
+
+    @if (courseId()) {
+      <div class="bf-table-wrap">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr><th scope="col">Student</th><th scope="col">Email</th><th scope="col" class="bf-num">GPA</th><th scope="col" class="text-end">Actions</th></tr>
+          </thead>
+          <tbody>
+            @for (student of students(); track student.id) {
+              <tr>
+                <td>
+                  <span class="bf-person">
+                    <img class="bf-avatar" [src]="student.picture | fileUrl: 'images/default-avatar.svg'" alt="" />
+                    <strong>{{ student.fullName }}</strong>
+                  </span>
+                </td>
+                <td>{{ student.email }}</td>
+                <td class="bf-num">{{ student.gpa }}</td>
+                <td>
+                  <div class="bf-actions">
+                    <button type="button" class="btn btn-sm btn-quiet" (click)="feedback(student)">Add Feedback</button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="4" class="text-center bf-muted py-4">No students enrolled in this course.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="bf-empty">
+        <span class="bf-empty-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></span>
+        <h3>Select a course</h3>
+        <p>Its enrolled students will be listed here.</p>
+      </div>
+    }
   `,
 })
 export class StudentsPageComponent {

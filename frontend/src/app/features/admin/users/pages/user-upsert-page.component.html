@@ -1,58 +1,63 @@
-<h2>{{ isEdit ? 'Edit User' : 'Create User' }}</h2>
-
-<form [formGroup]="form" (ngSubmit)="save()" novalidate>
-  <div class="form-group mb-2">
-    <label for="fullName">Full Name</label>
-    <input id="fullName" formControlName="fullName" class="form-control" />
+<header class="bf-page-head">
+  <div>
+    <nav aria-label="Breadcrumb" class="bf-page-kicker"><a routerLink="/admin/users">Users</a></nav>
+    <h1>{{ isEdit ? 'Edit user' : 'Add user' }}</h1>
   </div>
+</header>
 
-  <div class="form-group mb-2">
-    <label for="userName">UserName</label>
-    <input id="userName" formControlName="userName" class="form-control" />
-    <app-form-errors [control]="form.controls.userName" />
-  </div>
-
-  <div class="form-group mb-2">
-    <label for="email">Email</label>
-    <input id="email" formControlName="email" class="form-control" />
-    <app-form-errors [control]="form.controls.email" />
-  </div>
-
-  @if (!isEdit) {
-    <div class="form-group mb-2">
-      <label for="password">Password</label>
-      <input id="password" type="password" formControlName="password" class="form-control" autocomplete="new-password" />
-      <app-form-errors [control]="form.controls.password" />
+<form class="bf-panel bf-form bf-form-panel" [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <div class="bf-form-grid">
+    <div>
+      <label for="fullName" class="form-label">Full name</label>
+      <input id="fullName" formControlName="fullName" class="form-control" />
     </div>
-  }
-
-  <div class="form-group mb-3">
-    <label for="role">Role</label>
-    <select id="role" formControlName="role" class="form-control">
-      <option value="">Select a role</option>
-      @for (role of roles(); track role) {
-        <option [value]="role">{{ role }}</option>
-      }
-    </select>
-    <app-form-errors [control]="form.controls.role" />
-  </div>
-
-  @if (selectedRole() === 'Instructor') {
-    <div class="form-group mb-3">
-      <label for="departmentId">Department</label>
-      <select id="departmentId" formControlName="departmentId" class="form-control">
-        <option [ngValue]="null">No department (can teach in any department)</option>
-        @for (d of departments(); track d.id) {
-          <option [ngValue]="d.id">{{ d.name }}</option>
+    <div>
+      <label for="userName" class="form-label">Username</label>
+      <input id="userName" formControlName="userName" class="form-control" />
+      <app-form-errors [control]="form.controls.userName" />
+    </div>
+    <div>
+      <label for="email" class="form-label">Email</label>
+      <input id="email" type="email" formControlName="email" class="form-control" />
+      <app-form-errors [control]="form.controls.email" />
+    </div>
+    @if (!isEdit) {
+      <div>
+        <label for="password" class="form-label">Password</label>
+        <input id="password" type="password" formControlName="password" class="form-control" autocomplete="new-password" />
+        <app-form-errors [control]="form.controls.password" />
+      </div>
+    }
+    <div>
+      <label for="role" class="form-label">Role</label>
+      <select id="role" formControlName="role" class="form-select">
+        <option value="">Select a role</option>
+        @for (role of roles(); track role) {
+          <option [value]="role">{{ role }}</option>
         }
       </select>
-      <app-form-errors [control]="form.controls.departmentId" />
+      <app-form-errors [control]="form.controls.role" />
     </div>
-  }
+    @if (selectedRole() === 'Instructor') {
+      <div>
+        <label for="departmentId" class="form-label">Department</label>
+        <select id="departmentId" formControlName="departmentId" class="form-select">
+          <option [ngValue]="null">No department (can teach in any department)</option>
+          @for (d of departments(); track d.id) {
+            <option [ngValue]="d.id">{{ d.name }}</option>
+          }
+        </select>
+        <app-form-errors [control]="form.controls.departmentId" />
+      </div>
+    }
+  </div>
 
   @for (message of generalErrors(); track message) {
-    <div class="text-danger">{{ message }}</div>
+    <div class="alert alert-danger m-0" role="alert">{{ message }}</div>
   }
 
-  <button type="submit" class="btn btn-primary" [disabled]="saving()">{{ isEdit ? 'Edit User' : 'Create User' }}</button>
+  <div class="bf-form-actions">
+    <a routerLink="/admin/users" class="btn btn-quiet">Cancel</a>
+    <button type="submit" class="btn btn-primary" [disabled]="saving()">{{ isEdit ? 'Save changes' : 'Create user' }}</button>
+  </div>
 </form>

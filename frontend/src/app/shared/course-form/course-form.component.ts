@@ -16,7 +16,6 @@ import { CourseFormValue, CourseRequest, Option } from './course-form.models';
   selector: 'app-course-form',
   imports: [ReactiveFormsModule, RouterLink, FormErrorsComponent, FileUrlPipe],
   templateUrl: './course-form.component.html',
-  styleUrl: './course-form.component.scss',
 })
 export class CourseFormComponent {
   private readonly fb = inject(FormBuilder).nonNullable;

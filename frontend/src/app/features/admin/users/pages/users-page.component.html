@@ -1,39 +1,76 @@
-<div class="container mt-4">
-  <h2 class="text-center">User Management</h2>
-
-  <a routerLink="/admin/users/new" [queryParams]="{ role: filter() }" class="btn btn-primary mb-3">
-    <i class="fas fa-user-plus"></i> Add New User
+<header class="bf-page-head">
+  <div>
+    <h1>{{ filter() === 'Instructor' ? 'Instructors' : filter() === 'Student' ? 'Students' : 'Users' }}</h1>
+    <p>{{ store.items().length }} {{ store.items().length === 1 ? 'user' : 'users' }}</p>
+  </div>
+  <a routerLink="/admin/users/new" [queryParams]="{ role: filter() }" class="btn btn-primary">
+    <i class="fa-solid fa-user-plus" aria-hidden="true"></i> Add New User
   </a>
+</header>
 
-  <h3>{{ filter() === 'Instructor' ? 'Instructors' : filter() === 'Student' ? 'Students' : 'Users' }}</h3>
+<div class="bf-toolbar">
+  <label class="bf-search-field">
+    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+    <input type="search" class="form-control" placeholder="Search by name or email" aria-label="Search users"
+           [value]="query()" (input)="query.set($any($event.target).value)" />
+  </label>
+  <nav class="bf-chips" aria-label="User type">
+    <a class="bf-chip" routerLink="/admin/users" [class.active]="!filter()" [attr.aria-current]="!filter() ? 'page' : null">All</a>
+    <a class="bf-chip" routerLink="/admin/users" [queryParams]="{ filter: 'Student' }" [class.active]="filter() === 'Student'"
+       [attr.aria-current]="filter() === 'Student' ? 'page' : null">Students</a>
+    <a class="bf-chip" routerLink="/admin/users" [queryParams]="{ filter: 'Instructor' }" [class.active]="filter() === 'Instructor'"
+       [attr.aria-current]="filter() === 'Instructor' ? 'page' : null">Instructors</a>
+  </nav>
+</div>
 
-  <table class="table table-bordered">
+<div class="bf-table-wrap">
+  <table class="table align-middle mb-0">
     <thead>
       <tr>
-        <th>User Name</th>
-        <th>Email</th>
-        <th>Actions</th>
+        <th scope="col">Name</th>
+        <th scope="col">Email</th>
+        <th scope="col">Status</th>
+        <th scope="col" class="text-end">Actions</th>
       </tr>
     </thead>
     <tbody>
-      @for (user of store.items(); track user.id) {
+      @for (user of visible(); track user.id) {
         <tr>
-          <td>{{ user.userName }}</td>
+          <td>
+            <span class="bf-person">
+              <span class="bf-avatar bf-avatar-sm" aria-hidden="true">{{ initials(user) }}</span>
+              <span><strong>{{ user.fullName || user.userName }}</strong>@if (user.userType) {<small>{{ user.userType }}</small>}</span>
+            </span>
+          </td>
           <td>{{ user.email }}</td>
-          <td class="d-flex gap-1">
-            <a [routerLink]="['/admin/users', user.id]" class="btn btn-warning" title="Edit"><i class="fas fa-edit"></i></a>
-            @if (user.id !== myId) {
-              <button type="button" class="btn btn-danger" title="Delete" (click)="remove(user)"><i class="fas fa-trash"></i></button>
-              <button type="button" class="btn btn-secondary" (click)="toggleLock(user)">
-                @if (user.isLockedOut) { <i class="fas fa-unlock"></i> Unlock } @else { <i class="fas fa-lock"></i> Lock }
-              </button>
+          <td>
+            @if (user.isLockedOut) {
+              <span class="bf-badge bf-badge-danger">Locked</span>
+            } @else {
+              <span class="bf-badge bf-badge-success">Active</span>
             }
+          </td>
+          <td>
+            <div class="bf-actions">
+              <a [routerLink]="['/admin/users', user.id]" class="bf-icon-action" title="Edit" [attr.aria-label]="'Edit ' + user.userName">
+                <i class="fa-solid fa-pen" aria-hidden="true"></i>
+              </a>
+              @if (user.id !== myId) {
+                <button type="button" class="bf-icon-action" [title]="user.isLockedOut ? 'Unlock' : 'Lock'"
+                        [attr.aria-label]="(user.isLockedOut ? 'Unlock ' : 'Lock ') + user.userName" (click)="toggleLock(user)">
+                  <i class="fa-solid" [class.fa-lock-open]="user.isLockedOut" [class.fa-lock]="!user.isLockedOut" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="bf-icon-action bf-danger" title="Delete" [attr.aria-label]="'Delete ' + user.userName" (click)="remove(user)">
+                  <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+                </button>
+              }
+            </div>
           </td>
         </tr>
       } @empty {
         <tr>
-          <td colspan="3" class="text-center text-muted">
-            @if (store.loading()) { Loading... } @else { No users found. }
+          <td colspan="4" class="text-center bf-muted py-4">
+            @if (store.loading()) { Loading... } @else if (query()) { No users match “{{ query() }}”. } @else { No users found. }
           </td>
         </tr>
       }

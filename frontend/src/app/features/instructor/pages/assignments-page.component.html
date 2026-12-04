@@ -1,105 +1,139 @@
-<div class="container mt-4">
-  <h2>Manage Course Assignments</h2>
+<header class="bf-page-head">
+  <div>
+    <h1>Assignments</h1>
+    <p>Assignments of each curriculum section, with the students' solutions to grade.</p>
+  </div>
+</header>
 
-  <form class="mb-4 d-flex align-items-center gap-2" (submit)="$event.preventDefault()">
-    <label for="courseId" class="text-nowrap">Select Course:</label>
-    <select id="courseId" class="form-control" [value]="courseId() ?? ''" (change)="selectCourse($any($event.target).value)">
+<div class="bf-toolbar">
+  <div class="bf-toolbar-field">
+    <label for="courseId" class="form-label">Course</label>
+    <select id="courseId" class="form-select" [value]="courseId() ?? ''" (change)="selectCourse($any($event.target).value)">
       <option value="">-- Select Course --</option>
       @for (course of courses(); track course.id) {
         <option [value]="course.id" [selected]="'' + course.id === courseId()">{{ course.name }}</option>
       }
     </select>
-  </form>
-
-  @if (!courseId()) {
-    <div class="alert alert-info">Please select a Course.</div>
-  } @else if (sections().length) {
-    <table class="table table-striped table-bordered">
-      <thead><tr><th>Curriculum Title</th><th>Assignments</th><th>Action</th></tr></thead>
-      <tbody>
-        @for (section of sections(); track section.id) {
-          <tr>
-            <td>{{ section.title }}</td>
-            <td>
-              @if (section.assignments.length) {
-                <ul class="mb-0">
-                  @for (a of section.assignments; track a.id) {
-                    <li>
-                      {{ a.title }} (Due: {{ a.deadLine | date: 'dd/MM/yyyy' }})
-                      <a [href]="a.content | fileUrl" target="_blank" class="ms-2">{{ a.title }}</a>
-                      <a role="button" class="ms-2 link-primary" (click)="openDetails(a)">Details</a>
-                      <a role="button" class="ms-2 link-primary" (click)="openSubmissions(a)">Submitions</a>
-                    </li>
-                  }
-                </ul>
-              } @else {
-                <span>No assignments available for this curriculum.</span>
-              }
-            </td>
-            <td><button type="button" class="btn btn-success btn-sm" (click)="upsert(section.id)">Create New</button></td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  } @else {
-    <div class="alert alert-warning">This course has no curriculum sections yet.</div>
-  }
+  </div>
 </div>
+
+@if (!courseId()) {
+  <div class="bf-empty">
+    <span class="bf-empty-icon"><i class="fa-solid fa-file-pen" aria-hidden="true"></i></span>
+    <h3>Please select a Course.</h3>
+    <p>Its sections and their assignments will be listed here.</p>
+  </div>
+} @else if (sections().length) {
+  <div class="bf-assign-sections">
+    @for (section of sections(); track section.id) {
+      <section class="bf-panel bf-panel-flush" [attr.aria-label]="section.title">
+        <div class="bf-assign-head">
+          <h2 class="bf-panel-title m-0">{{ section.title }}</h2>
+          <button type="button" class="btn btn-sm btn-quiet" (click)="upsert(section.id)">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> Create New
+          </button>
+        </div>
+        @if (section.assignments.length) {
+          <ul class="bf-assign-list">
+            @for (a of section.assignments; track a.id) {
+              <li class="bf-assign-row">
+                <span class="bf-assign-icon" aria-hidden="true"><i class="fa-solid fa-file-lines"></i></span>
+                <span class="bf-assign-text">
+                  <span class="bf-row-title">{{ a.title }}</span>
+                  <span class="bf-row-meta">(Due: {{ a.deadLine | date: 'd MMM yyyy, HH:mm' }})</span>
+                </span>
+                <span class="bf-actions">
+                  <a [href]="a.content | fileUrl" target="_blank" rel="noopener" class="btn btn-sm btn-quiet">File</a>
+                  <button type="button" class="btn btn-sm btn-quiet" (click)="openDetails(a)">Details</button>
+                  <button type="button" class="btn btn-sm btn-primary" (click)="openSubmissions(a)">Submissions</button>
+                </span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="bf-muted m-0 bf-assign-none">No assignments available for this section.</p>
+        }
+      </section>
+    }
+  </div>
+} @else {
+  <div class="bf-empty">
+    <span class="bf-empty-icon"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></span>
+    <h3>This course has no curriculum sections yet.</h3>
+    <p>Add a section from the course's curriculum, then add its assignments here.</p>
+  </div>
+}
 
 <ng-template #detailsModal let-modal>
   @if (selected(); as a) {
     <div class="modal-header">
-      <h5 class="modal-title">Assignment Details</h5>
+      <h2 class="modal-title h5">Assignment Details</h2>
       <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
     </div>
     <div class="modal-body">
-      <h4>{{ a.title }}</h4>
-      <p><strong>Due Date:</strong> {{ a.deadLine | date: 'dd/MM/yyyy' }}</p>
-      <p><strong>Description:</strong> {{ a.description }}</p>
-      <p><strong>File:</strong> <a [href]="a.content | fileUrl" target="_blank" download>Download Assignment</a></p>
-      <div class="d-flex gap-2">
-        <button type="button" class="btn btn-danger btn-sm" (click)="remove(a)">Delete</button>
-        <button type="button" class="btn btn-primary btn-sm" (click)="upsert(a.curriculumId, a)">Edit</button>
-      </div>
+      <h3 class="h5">{{ a.title }}</h3>
+      <dl class="bf-details">
+        <dt>Due date</dt><dd>{{ a.deadLine | date: 'd MMM yyyy, HH:mm' }}</dd>
+        <dt>Description</dt><dd>{{ a.description || '—' }}</dd>
+        <dt>File</dt><dd><a [href]="a.content | fileUrl" target="_blank" download>Download Assignment</a></dd>
+      </dl>
     </div>
-    <div class="modal-footer"><button type="button" class="btn btn-secondary" (click)="modal.dismiss()">Close</button></div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-quiet text-danger me-auto" (click)="remove(a)">Delete</button>
+      <button type="button" class="btn btn-quiet" (click)="modal.dismiss()">Close</button>
+      <button type="button" class="btn btn-primary" (click)="upsert(a.curriculumId, a)">Edit</button>
+    </div>
   }
 </ng-template>
 
 <ng-template #submissionsModal let-modal>
   <div class="modal-header">
-    <h5 class="modal-title">Submissions</h5>
+    <div>
+      <h2 class="modal-title h5">Submissions{{ selected() ? ': ' + selected()!.title : '' }}</h2>
+      @if (selected(); as a) { <p class="bf-muted small m-0">Due {{ a.deadLine | date: 'd MMM yyyy, HH:mm' }}. Grades are out of 100.</p> }
+    </div>
     <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
   </div>
   <div class="modal-body">
-    <table class="table table-bordered table-striped align-middle shadow-sm">
-      <thead class="table-dark"><tr><th>#</th><th>Student Name</th><th>Date</th><th>Soloution</th><th>Grade (/100)</th><th>Ferdback</th><th></th></tr></thead>
-      <tbody>
-        @for (s of submissions(); track s.id) {
+    <div class="bf-table-wrap">
+      <table class="table align-middle mb-0">
+        <thead>
           <tr>
-            <td>{{ s.id }}</td>
-            <td>{{ s.studentName ?? '—' }}</td>
-            <td>
-              {{ s.submissionDate | date: 'yyyy-MM-dd HH:mm' }}
-              @if (s.isLate) { <span class="badge bg-warning text-dark ms-1">Late</span> }
-            </td>
-            <td>
-              <a [href]="isFile(s) ? (s.content | fileUrl) : s.content" target="_blank">
-                <i class="fas" [class.fa-file]="isFile(s)" [class.fa-link]="!isFile(s)"></i> solution
-              </a>
-            </td>
-            <td style="width: 110px">
-              <input #gradeInput type="number" min="0" max="100" class="form-control form-control-sm" [value]="s.grade ?? ''" [attr.aria-label]="'Grade for ' + (s.studentName ?? s.id)" />
-            </td>
-            <td>
-              <input #comment type="text" class="form-control form-control-sm" [value]="s.feedback ?? ''" placeholder="Comment" [attr.aria-label]="'Comment for ' + (s.studentName ?? s.id)" />
-            </td>
-            <td><button type="button" class="btn btn-sm btn-success" (click)="grade(s, gradeInput.value, comment.value)">{{ s.grade === null ? 'Grade' : 'Update' }}</button></td>
+            <th scope="col">Student</th><th scope="col">Submitted</th><th scope="col">Solution</th>
+            <th scope="col">Grade</th><th scope="col">Comment</th><th scope="col"><span class="visually-hidden">Save</span></th>
           </tr>
-        } @empty {
-          <tr><td colspan="7">No found any submitions</td></tr>
-        }
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          @for (s of submissions(); track s.id) {
+            <tr>
+              <td class="fw-semibold">{{ s.studentName ?? '—' }}</td>
+              <td class="text-nowrap">
+                <span class="bf-muted">{{ s.submissionDate | date: 'd MMM, HH:mm' }}</span>
+                @if (s.isLate) { <span class="bf-badge bf-badge-late ms-1">Late</span> }
+              </td>
+              <td>
+                <a [href]="isFile(s) ? (s.content | fileUrl) : s.content" target="_blank" rel="noopener">
+                  <i class="fa-solid" [class.fa-file]="isFile(s)" [class.fa-link]="!isFile(s)" aria-hidden="true"></i> Solution
+                </a>
+              </td>
+              <td class="bf-grade-cell">
+                <input #gradeInput type="number" min="0" max="100" class="form-control form-control-sm" [value]="s.grade ?? ''"
+                       [attr.aria-label]="'Grade for ' + (s.studentName ?? s.id)" />
+              </td>
+              <td>
+                <input #comment type="text" class="form-control form-control-sm" [value]="s.feedback ?? ''" placeholder="Comment"
+                       [attr.aria-label]="'Comment for ' + (s.studentName ?? s.id)" />
+              </td>
+              <td class="text-end">
+                <button type="button" class="btn btn-sm" [class.btn-primary]="s.grade === null" [class.btn-quiet]="s.grade !== null"
+                        (click)="grade(s, gradeInput.value, comment.value)">{{ s.grade === null ? 'Grade' : 'Update' }}</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="text-center bf-muted py-4">No submissions yet.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
   </div>
 </ng-template>
