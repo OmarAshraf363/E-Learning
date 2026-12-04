@@ -24,7 +24,7 @@ import { UserMenuComponent } from '../shared/user-menu.component';
         <div class="bf-topbar-end"><app-user-menu /></div>
       </div>
     </header>
-    <main class="bf-main layout-community">
+    <main class="bf-main">
       <router-outlet />
     </main>
   `,

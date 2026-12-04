@@ -14,46 +14,52 @@ import { ReactionsModalComponent } from './reactions-modal.component';
 @Component({
   selector: 'app-comments-modal',
   imports: [DatePipe, FileUrlPipe],
-  styleUrl: './comments-modal.component.scss',
   template: `
     <div class="modal-header">
-      <h5 class="modal-title">{{ parentCommentId ? 'Replies' : 'Comments' }}</h5>
+      <h2 class="modal-title h5">{{ parentCommentId ? 'Replies' : 'Comments' }}</h2>
       <button type="button" class="btn-close" aria-label="Close" (click)="modal.close(changed)"></button>
     </div>
-    <div class="modal-body comments-container">
+    <div class="modal-body bf-comments">
       @for (comment of comments(); track comment.id) {
-        <div class="comment-item">
-          <div class="comment-header">
-            <img [src]="comment.author.picture | fileUrl: 'images/default-avatar.svg'" [alt]="comment.author.fullName" />
-            <div class="user-details">
-              <span class="name">{{ comment.author.fullName }}</span>
-              <span class="timestamp">{{ comment.createdAt | date: 'short' }}</span>
+        <div class="bf-comment">
+          <img class="bf-avatar" [src]="comment.author.picture | fileUrl: 'images/default-avatar.svg'" alt="" />
+          <div class="bf-comment-body">
+            <div class="bf-comment-bubble">
+              <span class="bf-comment-head"><strong>{{ comment.author.fullName }}</strong> <span class="bf-card-meta">{{ comment.createdAt | date: 'd MMM, HH:mm' }}</span></span>
+              <p class="comment-content m-0">{{ comment.content }}</p>
             </div>
-          </div>
-          <div class="comment-content"><p>{{ comment.content }}</p></div>
-          <div class="post-reaction text-black d-flex gap-3">
-            <span role="button" (click)="showReactions(comment.id)"><span>{{ comment.reactionsCount }}</span> Reactions</span>
-            @if (!parentCommentId && comment.repliesCount) {
-              <span role="button" (click)="openReplies(comment)">{{ comment.repliesCount }} Replies</span>
-            }
-          </div>
-          @if (!parentCommentId) {
-            <div class="comment-actions">
-              <button type="button" class="react-btn" (click)="react(comment)">
-                <i class="fa fa-heart" [class.fa-solid]="comment.reactedByMe" [class.fa-regular]="!comment.reactedByMe"></i> Love
+            <div class="bf-comment-actions">
+              @if (!parentCommentId) {
+                <button type="button" class="bf-post-btn react-btn" [class.active]="comment.reactedByMe" [attr.aria-pressed]="comment.reactedByMe" (click)="react(comment)">
+                  <i class="fa-heart" [class.fa-solid]="comment.reactedByMe" [class.fa-regular]="!comment.reactedByMe" aria-hidden="true"></i> Love
+                </button>
+                <button type="button" class="bf-post-btn" [attr.aria-expanded]="replyOpen() === comment.id"
+                        (click)="replyOpen.set(replyOpen() === comment.id ? null : comment.id)">
+                  <i class="fa-solid fa-reply" aria-hidden="true"></i> Reply
+                </button>
+              }
+              <button type="button" class="bf-post-count" (click)="showReactions(comment.id)">
+                <span>{{ comment.reactionsCount }} {{ comment.reactionsCount === 1 ? 'reaction' : 'reactions' }}</span>
               </button>
-              <button type="button" (click)="replyOpen.set(replyOpen() === comment.id ? null : comment.id)"><i class="fa fa-reply"></i> Reply</button>
+              @if (!parentCommentId && comment.repliesCount) {
+                <button type="button" class="bf-post-count" (click)="openReplies(comment)">
+                  <span>{{ comment.repliesCount }} {{ comment.repliesCount === 1 ? 'reply' : 'replies' }}</span>
+                </button>
+              }
             </div>
-            @if (replyOpen() === comment.id) {
-              <div class="reply-box">
-                <textarea #reply class="form-control mb-2" placeholder="Write a reply..." [attr.aria-label]="'Reply to ' + comment.author.fullName"></textarea>
-                <button type="button" class="btn btn-primary btn-sm" (click)="submitReply(comment, reply.value); reply.value = ''">Post Reply</button>
+            @if (!parentCommentId && replyOpen() === comment.id) {
+              <div class="bf-reply-box">
+                <textarea #reply class="form-control" rows="2" placeholder="Write a reply..." [attr.aria-label]="'Reply to ' + comment.author.fullName"></textarea>
+                <button type="button" class="btn btn-primary btn-sm align-self-end" (click)="submitReply(comment, reply.value); reply.value = ''">Post Reply</button>
               </div>
             }
-          }
+          </div>
         </div>
       } @empty {
-        <p class="no-comments">No comments yet. Be the first to comment!</p>
+        <div class="bf-empty py-4">
+          <h3>No comments yet.</h3>
+          <p>Be the first to comment.</p>
+        </div>
       }
     </div>
   `,

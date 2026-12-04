@@ -1,4 +1,4 @@
-import { DatePipe, Location } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { Component, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -18,16 +18,14 @@ import { Feed, Post } from '../data-access/community.models';
  */
 @Component({
   selector: 'app-feed-page',
-  imports: [RouterLink, FormsModule, DatePipe, FileUrlPipe],
+  imports: [RouterLink, FormsModule, DatePipe, NgTemplateOutlet, FileUrlPipe],
   templateUrl: './feed-page.component.html',
-  styleUrl: './feed-page.component.scss',
 })
 export class FeedPageComponent {
   private readonly api = inject(CommunityApi);
   private readonly modal = inject(NgbModal);
   private readonly notify = inject(NotifyService);
   private readonly router = inject(Router);
-  readonly location = inject(Location);
 
   // query params
   readonly id = input<string>();
@@ -107,6 +105,12 @@ export class FeedPageComponent {
     await firstValueFrom(this.api.addComment(post.id, content));
     this.commentDrafts[post.id] = '';
     this.updatePost(post.id, { commentsCount: post.commentsCount + 1 });
+  }
+
+  /** Community name of a post, shown in the post header on the "All posts" view. */
+  communityName(id: number | null): string | null {
+    if (id === null || this.feed()?.community) return null;
+    return this.feed()?.communities.find((c) => c.id === id)?.name ?? null;
   }
 
   private updatePost(id: number, changes: Partial<Post>): void {

@@ -29,7 +29,7 @@ src/app/
     components/         Components للعرض بس، بتتعامل بـ input()/output()
     models/             Interfaces للـ DTOs
     <feature>.routes.ts
-  styles/               _variables.scss + legacy/ (الـ CSS القديم بالظبط، ومتقسّم Scope لكل Layout)
+  styles/               الـ Design System: tokens ← bootstrap-theme ← base ← shell ← components ← catalog ← workspace ← community
 ```
 
 ## المبادئ
@@ -38,5 +38,6 @@ src/app/
 - الصفحة ما بتكلّمش `HttpClient` مباشرة. الترتيب دايمًا: Page ← Store ← Api service ← ApiClient.
 - أي خطأ من الـ API بيظهر لوحده في SweetAlert. أخطاء الـ Validation بتظهر تحت الحقول باستخدام `applyServerErrors` و `<app-form-errors>`.
 - الملفات (صور وفيديوهات) بتتعرض بالـ Pipe `fileUrl`.
+- **الشكل:** استخدم كلاسات الـ Design System (`bf-*`) اللي في `src/styles/` والألوان من الـ tokens (`--bf-*`)، ومن غير Styles جوه الـ Component (فيه Budget حجمه 4kB). المرجع: الـ Design System والـ Key Screens المعتمدين.
 
 اقرأ [docs/ADD-A-FEATURE.md](docs/ADD-A-FEATURE.md) قبل ما تضيف صفحة جديدة.

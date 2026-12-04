@@ -49,7 +49,7 @@ export interface SideNavItem {
         <button type="button" class="bf-sidebar-scrim d-lg-none" aria-label="Close menu" (click)="open.set(false)"></button>
       }
 
-      <main class="bf-shell-content" [class]="contentClass()">
+      <main class="bf-shell-content">
         <ng-content />
       </main>
     </div>
@@ -59,8 +59,6 @@ export class SidebarShellComponent {
   readonly area = input.required<string>();
   readonly home = input.required<string>();
   readonly nav = input.required<SideNavItem[]>();
-  /** Extra classes for the content area (legacy page styles while a page is being redesigned). */
-  readonly contentClass = input('');
 
   readonly open = signal(false);
 

@@ -8,24 +8,23 @@ import { Reaction } from '../data-access/community.models';
 @Component({
   selector: 'app-reactions-modal',
   imports: [FileUrlPipe],
-  styleUrl: './reactions-modal.component.scss',
   template: `
     <div class="modal-header">
-      <h5 class="modal-title">Reactions</h5>
+      <h2 class="modal-title h5">Reactions</h2>
       <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
     </div>
-    <div class="modal-body reaction-list">
-      @for (r of reactions(); track $index) {
-        <div class="reaction-item">
-          <img [src]="r.userPicture | fileUrl: 'images/default-avatar.svg'" [alt]="r.userFullName" class="user-image" />
-          <div class="user-details">
-            <span class="user-name">{{ r.userFullName }}</span>
-            <span class="reaction-type">Reacted: <strong>{{ r.type }}</strong></span>
+    <div class="modal-body">
+      <div class="bf-people">
+        @for (r of reactions(); track $index) {
+          <div class="bf-person">
+            <img class="bf-avatar" [src]="r.userPicture | fileUrl: 'images/default-avatar.svg'" alt="" />
+            <span class="flex-grow-1"><strong class="user-name">{{ r.userFullName }}</strong></span>
+            <span class="bf-reaction-type" [attr.aria-label]="'Reacted with ' + r.type">{{ r.type }}</span>
           </div>
-        </div>
-      } @empty {
-        <p class="no-reactions">No reactions yet. Be the first to react!</p>
-      }
+        } @empty {
+          <p class="bf-muted m-0">No reactions yet.</p>
+        }
+      </div>
     </div>
   `,
 })

@@ -1,166 +1,196 @@
 @if (feed(); as f) {
-  <section class="community-main-content">
-    <div class="content-header mb-3">
-      <i class="fa fa-arrow-circle-left" role="button" title="Back" (click)="location.back()"></i>
-      <div class="content-header-newPost">
-        <input class="form-control" readonly (click)="openPostForm()"
-               [placeholder]="'What are you talking about' + (f.community ? ' ' + f.community.name : '') + '?'" />
-      </div>
-      <div class="user-pro">
-        <a routerLink="/account"><img style="width: 50px; height: 50px; border-radius: 50px" [src]="f.currentUser.picture | fileUrl: 'images/default-avatar.svg'" alt="Me" /></a>
-      </div>
-    </div>
+  <div class="bf-feed">
+    <!-- Communities and filters -->
+    <nav class="bf-feed-nav" aria-label="Communities">
+      <h2 class="bf-feed-nav-title">Communities</h2>
+      <a routerLink="/community" [queryParams]="{ maxReact: maxReact() ?? null }" class="bf-feed-link" [class.active]="!f.community"
+         [attr.aria-current]="!f.community ? 'page' : null">All posts</a>
+      @for (item of f.communities; track item.id) {
+        <a [routerLink]="[]" [queryParams]="{ id: item.id, maxReact: maxReact() ?? null }" class="bf-feed-link"
+           [class.active]="f.community?.id === item.id" [attr.aria-current]="f.community?.id === item.id ? 'page' : null">{{ item.name }}</a>
+      }
+      <h2 class="bf-feed-nav-title">Filter</h2>
+      <label class="bf-feed-check">
+        <input type="checkbox" class="form-check-input m-0" [checked]="maxReact() === 'true'"
+               (change)="filter({ maxReact: maxReact() === 'true' ? null : true, word: word() ?? null })" />
+        Most reactions first
+      </label>
+    </nav>
 
-    <div class="content-mainContent">
-      <!-- Left: communities -->
-      <div class="content-communites">
-        @if (f.community; as c) {
-          <div class="comunity-head-name mb-2">
-            <h5 class="fw-bold m-0">{{ c.name }} | <span>{{ f.posts.length }}</span></h5>
-            <div class="p-1 w-100"><p class="m-0 fst-italic w-100">{{ c.description }}</p></div>
+    <!-- Posts -->
+    <div class="bf-feed-main">
+      @if (f.community; as c) {
+        <header class="bf-panel bf-feed-intro">
+          <h1 class="h4 m-0">{{ c.name }}</h1>
+          <p class="bf-muted m-0">{{ c.description }}</p>
+          <span class="bf-card-meta">{{ f.posts.length }} {{ f.posts.length === 1 ? 'post' : 'posts' }}</span>
+        </header>
+      }
+
+      @if (f.selectedUser; as u) {
+        <header class="bf-panel bf-feed-intro target-user">
+          <div class="bf-person">
+            <img class="bf-avatar bf-avatar-lg" [src]="u.picture | fileUrl: 'images/default-avatar.svg'" alt="" />
+            <span>
+              <strong>{{ u.fullName }}</strong>
+              <small>{{ u.jopDescription }}</small>
+            </span>
           </div>
-          <a routerLink="/community" class="btn btn-outline-dark mb-2">All communities</a>
-        } @else {
-          @for (item of f.communities; track item.id) {
-            <a [routerLink]="[]" [queryParams]="{ id: item.id }" class="btn btn-dark mb-2 fw-bold d-block">{{ item.name }}</a>
-          }
-        }
+          <div class="d-flex flex-wrap gap-2 align-items-center">
+            <span class="bf-badge" [class.bf-badge-brand]="u.userType === 'Instructor'">{{ u.userType }}</span>
+            <span class="bf-card-meta">{{ u.postsCount }} {{ u.postsCount === 1 ? 'post' : 'posts' }}</span>
+            @if (u.userType === 'Instructor') {
+              <a routerLink="/courses" [queryParams]="{ instructorId: u.id }" class="btn btn-sm btn-quiet">Courses</a>
+            }
+            <a [routerLink]="[]" [queryParams]="{ id: id() ?? null }" class="btn btn-sm btn-quiet">Show all posts</a>
+          </div>
+        </header>
+      }
+
+      <div class="bf-panel bf-composer">
+        <img class="bf-avatar bf-avatar-lg" [src]="f.currentUser.picture | fileUrl: 'images/default-avatar.svg'" alt="" />
+        <input class="form-control" readonly (click)="openPostForm()" (keydown.enter)="openPostForm()"
+               aria-label="Write a new post"
+               [placeholder]="f.community ? 'Share something with ' + f.community.name : 'Ask a question or share something with your community'" />
+        <button type="button" class="btn btn-primary" (click)="openPostForm()">Post</button>
       </div>
 
-      <!-- Middle: posts -->
-      <div class="content-community-posts">
-        <div class="filter mb-3 d-flex gap-2">
-          <button type="button" class="btn" [class.btn-dark]="maxReact() === 'true'" [class.btn-outline-dark]="maxReact() !== 'true'"
-                  (click)="filter({ maxReact: maxReact() === 'true' ? null : true, word: word() ?? null })">Max React</button>
-          <form class="filter d-flex flex-grow-1 gap-1" (ngSubmit)="filter({ word: wordSearch || null, maxReact: maxReact() ?? null })">
-            <input name="word" class="form-control" [(ngModel)]="wordSearch" placeholder="Search as key word" />
-            <button type="submit" class="btn btn-outline-light" aria-label="Search posts"><i class="fa fa-search text-black"></i></button>
-          </form>
+      <form class="bf-search-row" role="search" (ngSubmit)="filter({ word: wordSearch || null, maxReact: maxReact() ?? null })">
+        <span class="bf-search-field">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <input name="word" type="search" class="form-control" [(ngModel)]="wordSearch" placeholder="Search posts by keyword" aria-label="Keyword" />
+        </span>
+        <button type="submit" class="btn btn-quiet" aria-label="Search posts">Search</button>
+      </form>
+      @if (word()) {
+        <div class="d-flex align-items-center gap-2">
+          <span class="bf-card-meta">Posts tagged</span>
+          <span class="bf-chip active">#{{ word() }}</span>
+          <a [routerLink]="[]" [queryParams]="{ id: id() ?? null, userId: userId() ?? null, maxReact: maxReact() ?? null }" class="btn btn-sm btn-quiet">Clear</a>
         </div>
+      }
 
-        @if (f.selectedUser; as u) {
-          <div class="target-user mb-3">
-            <div class="user-pro d-flex gap-3 align-items-center">
-              <img style="width: 50px; height: 50px; border-radius: 50px" [src]="u.picture | fileUrl: 'images/default-avatar.svg'" [alt]="u.fullName" />
-              <div class="user-name">
-                <div class="d-flex align-items-center gap-4">
-                  <span class="fw-bold text-black">{{ u.fullName }}</span>
-                  <span class="badge alert-dark text-black">{{ u.userType }}</span>
-                  <a routerLink="/courses" [queryParams]="{ instructorId: u.id }" class="fw-bold badge alert-info text-black">Courses</a>
-                </div>
-                <p class="m-0 fw-bold">{{ u.jopDescription }}</p>
-              </div>
+      @for (post of f.posts; track post.id) {
+        <article class="bf-panel bf-post post">
+          <div class="bf-post-head">
+            <img class="bf-avatar bf-avatar-lg" [src]="post.author.picture | fileUrl: 'images/default-avatar.svg'" alt="" />
+            <div class="bf-post-who">
+              <a [routerLink]="[]" [queryParams]="{ userId: post.author.id }" class="bf-post-author">{{ post.author.fullName }}</a>
+              <span class="bf-card-meta">
+                @if (communityName(post.communityId); as name) { {{ name }}, }
+                {{ post.createdAt | date: 'd MMM, HH:mm' }}
+              </span>
             </div>
-            <div class="text-center"><h4>{{ u.fullName }} Posts | {{ u.postsCount }}</h4></div>
-          </div>
-        }
-
-        @for (post of f.posts; track post.id) {
-          <div class="post mb-3 p-2">
-            <div class="post-header p-1 d-flex justify-content-between">
-              <div class="user-pro d-flex gap-2 align-items-center">
-                <img style="width: 50px; height: 50px; border-radius: 50px" [src]="post.author.picture | fileUrl: 'images/default-avatar.svg'" [alt]="post.author.fullName" />
-                <div class="user-name">
-                  <a [routerLink]="[]" [queryParams]="{ userId: post.author.id }" class="text-decoration-none text-dark fw-bold">{{ post.author.fullName }}</a>
-                  <p class="m-0">{{ post.createdAt | date: 'shortTime' }}</p>
-                </div>
-              </div>
-              <div class="handel position-relative">
-                <i class="fa-solid fa-bars" role="button" (click)="openMenu.set(openMenu() === post.id ? null : post.id)"></i>
+            @if (post.isMine) {
+              <div class="bf-post-menu-wrap">
+                <button type="button" class="bf-icon-action" title="Post options" [attr.aria-expanded]="openMenu() === post.id"
+                        (click)="openMenu.set(openMenu() === post.id ? null : post.id)">
+                  <i class="fa-solid fa-ellipsis" aria-hidden="true"></i>
+                </button>
                 @if (openMenu() === post.id) {
-                  <div class="handel-menu d-block">
-                    @if (post.isMine) {
-                      <button type="button" class="btn btn-dark" (click)="openPostForm(post)">Edit</button>
-                      <button type="button" class="btn btn-danger" (click)="deletePost(post)">Delete</button>
-                    } @else {
-                      <span>"Not show this" is comming soon</span>
-                    }
+                  <div class="bf-post-menu">
+                    <button type="button" (click)="openPostForm(post)"><i class="fa-solid fa-pen" aria-hidden="true"></i> Edit</button>
+                    <button type="button" class="text-danger" (click)="deletePost(post)"><i class="fa-solid fa-trash" aria-hidden="true"></i> Delete</button>
                   </div>
                 }
               </div>
-            </div>
-
-            <div class="post-content">
-              <p>{{ post.content }}</p>
-              @if (post.keyWords.length) {
-                <div class="mb-2">
-                  @for (k of post.keyWords; track $index) {
-                    <a [routerLink]="[]" [queryParams]="{ word: k }" class="badge bg-light text-dark me-1 text-decoration-none">#{{ k }}</a>
-                  }
-                </div>
-              }
-              @if (post.attachment) {
-                <div class="post-image"><img [src]="post.attachment | fileUrl" alt="Attachment" /></div>
-              }
-            </div>
-
-            <div class="post-reaction px-3 d-flex gap-3">
-              <span role="button" (click)="showReactions(post)"><span>{{ post.reactionsCount }}</span> Reactions</span>
-              @if (post.commentsCount) {
-                <span role="button" (click)="openComments(post)">{{ post.commentsCount }} Comment</span>
-              }
-            </div>
-
-            <div class="post-controls px-3 d-flex gap-4">
-              <span role="button" (click)="react(post)">
-                <i class="fa fa-heart" [class.fa-solid]="post.reactedByMe" [class.fa-regular]="!post.reactedByMe"></i>
-                {{ post.reactedByMe ? 'Reacted' : 'React' }}
-              </span>
-              <span role="button" (click)="openComments(post)"><i class="fa-regular fa-comment"></i> Comment</span>
-            </div>
-
-            <div class="post-comment">
-              <form class="UpsertComment d-flex gap-1" (ngSubmit)="comment(post)">
-                <input type="text" class="form-control" [name]="'comment-' + post.id" [(ngModel)]="commentDrafts[post.id]"
-                       placeholder="Write a comment..." [attr.aria-label]="'Comment on post ' + post.id" />
-                @if (commentDrafts[post.id]) {
-                  <button type="submit" class="border-0 bg-transparent" aria-label="Send comment"><i style="font-size: 1.5rem" class="fa fa-arrow-circle-right"></i></button>
-                }
-              </form>
-            </div>
-          </div>
-        } @empty {
-          <h5>Not found posts</h5>
-        }
-      </div>
-
-      <!-- Right: users -->
-      <div class="about-users">
-        <form class="search-useers mb-3 d-flex gap-1" (ngSubmit)="filter({ userName: userSearch || null })">
-          <input name="userName" class="form-control" [(ngModel)]="userSearch" placeholder="Search as User Name" />
-          <button type="submit" class="btn btn-outline-light" aria-label="Search users"><i class="fa fa-search text-black"></i></button>
-        </form>
-
-        @if (f.searchResults.length) {
-          <div class="SearchUsers mb-3">
-            <div class="text-center"><h4>Search Result</h4></div>
-            @for (user of f.searchResults; track user.id) {
-              <div class="user-pro d-flex gap-2 align-items-center mb-2">
-                <img style="width: 50px; height: 50px; border-radius: 50px" [src]="user.picture | fileUrl: 'images/default-avatar.svg'" [alt]="user.fullName" />
-                <div class="user-name">
-                  <a [routerLink]="[]" [queryParams]="{ userId: user.id }" class="fw-bold text-decoration-none text-black">{{ user.fullName }}</a>
-                  <span class="badge alert-dark text-black ms-2">{{ user.userType }}</span>
-                  <p class="m-0">{{ user.jopDescription.length > 100 ? user.jopDescription.slice(0, 100) + '...' : user.jopDescription }}</p>
-                </div>
-              </div>
             }
           </div>
-        }
 
-        <div class="instructor-max-enroll">
-          <div class="text-center"><h4>Top instructors</h4></div>
-          @for (user of f.topInstructors; track user.id) {
-            <div class="user-pro d-flex gap-2 align-items-center mb-2">
-              <img style="width: 50px; height: 50px; border-radius: 50px" [src]="user.picture | fileUrl: 'images/default-avatar.svg'" [alt]="user.fullName" />
-              <div class="user-name">
-                <a [routerLink]="[]" [queryParams]="{ userId: user.id }" class="fw-bold text-decoration-none text-black">{{ user.fullName }}</a>
-                <span class="badge alert-dark text-black ms-2">{{ user.userType }}</span>
-                <p class="m-0">{{ user.jopDescription.length > 100 ? user.jopDescription.slice(0, 100) + '...' : user.jopDescription }}</p>
-              </div>
+          <p class="bf-post-text">{{ post.content }}</p>
+          @if (post.keyWords.length) {
+            <div class="bf-chips">
+              @for (k of post.keyWords; track $index) {
+                <a [routerLink]="[]" [queryParams]="{ word: k }" class="bf-chip">#{{ k }}</a>
+              }
             </div>
           }
+          @if (post.attachment) {
+            <div class="bf-post-image post-image"><img [src]="post.attachment | fileUrl" alt="Attachment" loading="lazy" /></div>
+          }
+
+          <div class="bf-post-bar">
+            <div class="post-controls">
+              <button type="button" class="bf-post-btn" [class.active]="post.reactedByMe" [attr.aria-pressed]="post.reactedByMe" (click)="react(post)">
+                <i class="fa-heart" [class.fa-solid]="post.reactedByMe" [class.fa-regular]="!post.reactedByMe" aria-hidden="true"></i>
+                {{ post.reactedByMe ? 'Reacted' : 'React' }}
+              </button>
+              <button type="button" class="bf-post-btn" (click)="openComments(post)">
+                <i class="fa-regular fa-comment" aria-hidden="true"></i> Comment
+              </button>
+            </div>
+            <div class="post-reaction">
+              <button type="button" class="bf-post-count" (click)="showReactions(post)">
+                {{ post.reactionsCount }} {{ post.reactionsCount === 1 ? 'reaction' : 'reactions' }}
+              </button>
+              @if (post.commentsCount) {
+                <button type="button" class="bf-post-count" (click)="openComments(post)">
+                  {{ post.commentsCount }} {{ post.commentsCount === 1 ? 'comment' : 'comments' }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <form class="bf-post-reply" (ngSubmit)="comment(post)">
+            <input type="text" class="form-control" [name]="'comment-' + post.id" [(ngModel)]="commentDrafts[post.id]"
+                   placeholder="Write a comment..." [attr.aria-label]="'Comment on post ' + post.id" />
+            @if (commentDrafts[post.id]) {
+              <button type="submit" class="bf-icon-action" aria-label="Send comment" title="Send comment">
+                <i class="fa-solid fa-paper-plane bf-flip-rtl" aria-hidden="true"></i>
+              </button>
+            }
+          </form>
+        </article>
+      } @empty {
+        <div class="bf-empty">
+          <span class="bf-empty-icon"><i class="fa-regular fa-comments" aria-hidden="true"></i></span>
+          <h3>No posts found.</h3>
+          <p>Start the conversation: share a question or a resource with your community.</p>
         </div>
-      </div>
+      }
     </div>
-  </section>
+
+    <!-- People -->
+    <aside class="bf-feed-aside" aria-label="People">
+      <form class="bf-search-row" role="search" (ngSubmit)="filter({ userName: userSearch || null })">
+        <span class="bf-search-field">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <input name="userName" type="search" class="form-control" [(ngModel)]="userSearch" placeholder="Search people" aria-label="Name" />
+        </span>
+        <button type="submit" class="btn btn-quiet" aria-label="Search users">Search</button>
+      </form>
+
+      @if (f.searchResults.length) {
+        <section class="bf-panel" aria-labelledby="results-title">
+          <h2 id="results-title" class="bf-panel-title">Search results</h2>
+          <div class="bf-people">
+            @for (user of f.searchResults; track user.id) {
+              <ng-container *ngTemplateOutlet="person; context: { $implicit: user }" />
+            }
+          </div>
+        </section>
+      }
+
+      <section class="bf-panel instructor-max-enroll" aria-labelledby="top-title">
+        <h2 id="top-title" class="bf-panel-title">Top instructors</h2>
+        <div class="bf-people">
+          @for (user of f.topInstructors; track user.id) {
+            <ng-container *ngTemplateOutlet="person; context: { $implicit: user }" />
+          } @empty {
+            <p class="bf-muted m-0">No instructors yet.</p>
+          }
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <ng-template #person let-user>
+    <div class="bf-person">
+      <img class="bf-avatar" [src]="user.picture | fileUrl: 'images/default-avatar.svg'" alt="" />
+      <span>
+        <a [routerLink]="[]" [queryParams]="{ userId: user.id }" class="bf-post-author">{{ user.fullName }}</a>
+        <small>{{ user.userType }}@if (user.jopDescription) {, {{ user.jopDescription.length > 70 ? user.jopDescription.slice(0, 70) + '…' : user.jopDescription }}}</small>
+      </span>
+    </div>
+  </ng-template>
 }

@@ -7,6 +7,4 @@
 @use 'styles/components';
 @use 'styles/catalog';
 @use 'styles/workspace';
-
-// Legacy look, ported from Banha UniverCity/wwwroot/css, still used by pages not redesigned yet.
-@use 'styles/legacy/community';
+@use 'styles/community';

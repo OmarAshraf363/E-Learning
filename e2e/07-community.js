@@ -26,12 +26,12 @@ const png = { name: 'post.png', mimeType: 'image/png', buffer: Buffer.from('iVBO
   // community filter
   await p.click('a:has-text("Web Development Community")');
   await p.waitForURL('**/community?id=1');
-  await p.waitForSelector('h5:has-text("Web Development Community |")');
+  await p.waitForSelector('.bf-feed-intro h1:has-text("Web Development Community")');
   step('community selected');
 
   // create post with keyword + image
   const tag = 'tag' + stamp;
-  await p.click('.content-header-newPost input');
+  await p.click('.bf-composer input');
   await p.fill('#post-content', 'My first post ' + stamp);
   await p.click('button:has-text("Add Key Word")');
   await p.fill('input[aria-label="Key word 1"]', tag);
@@ -52,9 +52,9 @@ const png = { name: 'post.png', mimeType: 'image/png', buffer: Buffer.from('iVBO
   step('keyword search');
 
   // react + comment + reply
-  await post.locator('.post-controls span:has-text("React")').click();
+  await post.locator('.post-controls button:has-text("React")').click();
   await post.locator('text=Reacted').waitFor();
-  await post.locator('span:has-text("1 Reactions")').waitFor();
+  await post.locator('button:has-text("1 reaction")').waitFor();
   await post.locator('input[aria-label^="Comment on post"]').fill('Great post!');
   await post.locator('button[aria-label="Send comment"]').click();
   await post.locator('text=1 Comment').waitFor();
@@ -66,21 +66,21 @@ const png = { name: 'post.png', mimeType: 'image/png', buffer: Buffer.from('iVBO
   await p.click('.modal button:has-text("Reply")');
   await p.fill('.modal textarea', 'Thanks!');
   await p.click('.modal button:has-text("Post Reply")');
-  await p.waitForSelector('.modal span:has-text("1 Replies")');
-  await p.click('.modal span:has-text("1 Replies")');
+  await p.waitForSelector('.modal button:has-text("1 reply")');
+  await p.click('.modal button:has-text("1 reply")');
   await p.waitForSelector('.modal .comment-content:has-text("Thanks!")');
   step('comments modal: love reaction + reply + replies modal');
   await p.screenshot({ path: `${out}/p7-comments.png` });
   while (await p.locator('ngb-modal-window').count()) { await p.keyboard.press('Escape'); await p.waitForTimeout(400); }
 
-  await post.locator('.post-reaction span:has-text("Reactions")').click();
+  await post.locator('.post-reaction button:has-text("reaction")').click();
   await p.waitForSelector(`.modal .user-name:has-text("Poster ${stamp}")`);
   while (await p.locator('ngb-modal-window').count()) { await p.keyboard.press('Escape'); await p.waitForTimeout(400); }
   step('who reacted modal');
 
   // edit post (keywords replaced, image kept)
   await p.waitForTimeout(400);
-  await post.locator('.fa-bars').click();
+  await post.locator('button[title="Post options"]').click();
   await post.locator('button:has-text("Edit")').click();
   await p.waitForFunction(() => document.querySelector('#post-content')?.value?.startsWith('My first post'));
   await p.fill('#post-content', 'Edited post ' + stamp);
@@ -94,10 +94,10 @@ const png = { name: 'post.png', mimeType: 'image/png', buffer: Buffer.from('iVBO
   await p.screenshot({ path: `${out}/p7-feed.png` });
 
   // delete (has comments, replies, reactions)
-  await edited.locator('.fa-bars').click();
+  await edited.locator('button[title="Post options"]').click();
   await edited.locator('button:has-text("Delete")').click();
   await p.click('.swal2-confirm');
-  await p.waitForSelector('text=Not found posts');
+  await p.waitForSelector('text=No posts found.');
   step('post with comments/replies/reactions deleted');
 
   // top instructor -> user filter

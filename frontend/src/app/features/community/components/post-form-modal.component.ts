@@ -12,55 +12,58 @@ import { Post } from '../data-access/community.models';
 @Component({
   selector: 'app-post-form-modal',
   imports: [ReactiveFormsModule, FormErrorsComponent, FileUrlPipe],
-  styleUrl: './post-form-modal.component.scss',
   template: `
     <div class="modal-header">
-      <h4 class="modal-title text-center mb-3">{{ post ? 'Edit Post' : 'Create New Post' }}</h4>
+      <h2 class="modal-title h5">{{ post ? 'Edit Post' : 'Create New Post' }}</h2>
       <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
     </div>
-    <div class="modal-body">
-      <form [formGroup]="form" (ngSubmit)="save()" novalidate>
-        @for (message of generalErrors(); track message) { <div class="alert alert-danger">{{ message }}</div> }
-        <div class="form-group mb-3">
-          <label for="post-content" class="form-label fw-bold">Content</label>
-          <textarea id="post-content" formControlName="content" class="form-control" rows="4" placeholder="Write your post here..."></textarea>
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="modal-body bf-form">
+        @for (message of generalErrors(); track message) { <div class="alert alert-danger m-0">{{ message }}</div> }
+        <div>
+          <label for="post-content" class="form-label">Content</label>
+          <textarea id="post-content" formControlName="content" class="form-control" rows="4" placeholder="Ask a question or share something with your community"></textarea>
           <app-form-errors [control]="form.controls.content" />
         </div>
 
-        <div class="form-group mb-4">
-          <label class="form-label fw-bold me-2">Key Word</label>
-          <button type="button" class="btn btn-outline-info btn-sm" (click)="addKeyWord()"><i class="fa-solid fa-plus"></i> Add Key Word</button>
-          <div class="mt-3">
-            @for (control of form.controls.keyWords.controls; track control; let i = $index) {
-              <div class="input-group mb-2">
-                <input [formControl]="control" class="form-control" placeholder="Enter word" [attr.aria-label]="'Key word ' + (i + 1)" />
-                <button type="button" class="btn btn-outline-danger" (click)="form.controls.keyWords.removeAt(i)"><i class="fas fa-times"></i></button>
-              </div>
-            }
+        <div>
+          <div class="bf-list-head mb-2">
+            <span class="form-label m-0">Key words</span>
+            <button type="button" class="btn btn-sm btn-quiet" (click)="addKeyWord()"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add Key Word</button>
           </div>
+          @for (control of form.controls.keyWords.controls; track control; let i = $index) {
+            <div class="input-group mb-2">
+              <span class="input-group-text">#</span>
+              <input [formControl]="control" class="form-control" placeholder="Enter word" [attr.aria-label]="'Key word ' + (i + 1)" />
+              <button type="button" class="btn btn-outline-secondary" title="Remove key word" (click)="form.controls.keyWords.removeAt(i)">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+              </button>
+            </div>
+          } @empty {
+            <p class="bf-muted small m-0">Key words help others find your post.</p>
+          }
         </div>
 
-        <div class="file-upload">
-          <label class="file-upload-btn btn btn-success w-100 mb-2" for="post-image">Add Image</label>
-          <input id="post-image" class="d-none" type="file" accept="image/*" (change)="onFile($event)" />
+        <div>
+          <span class="form-label d-block">Image</span>
           @if (preview()) {
-            <div class="file-upload-content d-block text-center">
-              <img class="file-upload-image" [src]="preview()" alt="your image" style="max-width: 100%; max-height: 250px" />
-              <div class="image-title-wrap">
-                <button type="button" class="remove-image btn btn-sm btn-outline-danger" (click)="removeImage()"><i class="fa fa-trash-can"></i></button>
-              </div>
+            <div class="bf-attach-preview">
+              <img [src]="preview()" alt="your image" />
+              <button type="button" class="btn btn-sm btn-quiet text-danger" (click)="removeImage()"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Remove image</button>
             </div>
           } @else if (post?.attachment) {
-            <img [src]="post!.attachment | fileUrl" alt="current image" class="d-block mx-auto mb-2" style="max-height: 200px" />
+            <div class="bf-attach-preview"><img [src]="post!.attachment | fileUrl" alt="current image" /></div>
           }
+          <label class="btn btn-sm btn-quiet" for="post-image"><i class="fa-solid fa-image" aria-hidden="true"></i> {{ preview() || post?.attachment ? 'Change image' : 'Add Image' }}</label>
+          <input id="post-image" class="visually-hidden" type="file" accept="image/*" (change)="onFile($event)" />
           <app-form-errors [control]="form.controls.attachment" />
         </div>
-
-        <div class="form-group text-center mt-3">
-          <button type="submit" class="btn btn-primary w-50" [disabled]="saving()">{{ post ? 'Update Post' : 'Create Post' }}</button>
-        </div>
-      </form>
-    </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-quiet" (click)="modal.dismiss()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">{{ post ? 'Update Post' : 'Create Post' }}</button>
+      </div>
+    </form>
   `,
 })
 export class PostFormModalComponent implements OnInit {
