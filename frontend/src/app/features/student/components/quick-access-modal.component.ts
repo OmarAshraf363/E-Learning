@@ -8,47 +8,53 @@ import { QuickAccess } from '../data-access/student.models';
 @Component({
   selector: 'app-quick-access-modal',
   imports: [FileUrlPipe],
-  styleUrl: './quick-access-modal.component.scss',
   template: `
-    <div class="modal-header bg-dark text-white">
-      <h5 class="modal-title">Content</h5>
-      <button type="button" class="btn-close btn-close-white" aria-label="Close" (click)="modal.dismiss()"></button>
+    <div class="modal-header">
+      <h2 class="modal-title">{{ data()?.courseName ?? 'Course content' }}</h2>
+      <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
     </div>
-    <div class="modal-body px-4 py-3">
+    <div class="modal-body">
       @if (data(); as d) {
-        <ul class="list-group">
-          <li class="list-group-item mb-4"><h3>{{ d.courseName }}</h3></li>
+        <div class="bf-stack bf-gap-5">
           @for (section of d.sections; track $index) {
-            <li class="list-group-item mb-4">
-              <h5 class="font-weight-bold"># {{ section.title }}</h5>
-              <p>{{ section.content }}</p>
-              <div class="curriculum-section">
-                <h5>Videos</h5>
-                @for (video of section.videos; track video.id) {
-                  <div class="resource-card"><a [href]="video.url | fileUrl" target="_blank"><i class="fa-solid fa-video"></i> {{ video.title }}</a></div>
-                } @empty { <div class="no-data">No videos available for this curriculum.</div> }
+            <section class="bf-stack">
+              <div>
+                <h3 class="bf-panel-title mb-1">{{ section.title }}</h3>
+                @if (section.content) { <p class="bf-muted m-0 bf-caption">{{ section.content }}</p> }
               </div>
-              <div class="curriculum-section">
-                <h5>References</h5>
-                @for (ref of section.resources; track ref.id) {
-                  <div class="resource-card"><a [href]="ref.url" target="_blank"><i class="fa-solid fa-book"></i> {{ ref.title }}</a></div>
-                } @empty { <div class="no-data">No references available for this curriculum.</div> }
+              <div class="bf-qa-grid">
+                <div>
+                  <h4 class="bf-qa-head">Videos</h4>
+                  @for (video of section.videos; track video.id) {
+                    <a class="resource-card bf-ref-link" [href]="video.url | fileUrl" target="_blank" rel="noopener"><i class="fa-solid fa-circle-play" aria-hidden="true"></i> {{ video.title }}</a>
+                  } @empty { <p class="bf-caption bf-muted m-0">No videos.</p> }
+                </div>
+                <div>
+                  <h4 class="bf-qa-head">References</h4>
+                  @for (ref of section.resources; track ref.id) {
+                    <a class="resource-card bf-ref-link" [href]="ref.url" target="_blank" rel="noopener"><i class="fa-solid fa-link" aria-hidden="true"></i> {{ ref.title }}</a>
+                  } @empty { <p class="bf-caption bf-muted m-0">No references.</p> }
+                </div>
+                <div>
+                  <h4 class="bf-qa-head">Assignments</h4>
+                  @for (a of section.assignments; track a.id) {
+                    <div class="resource-card">
+                      <a class="bf-ref-link" [href]="a.url | fileUrl" target="_blank" rel="noopener"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> {{ a.title }}</a>
+                      @if (a.submission) { <span class="bf-badge bf-badge-success ms-1">Submitted</span> }
+                    </div>
+                  } @empty { <p class="bf-caption bf-muted m-0">No assignments.</p> }
+                </div>
               </div>
-              <div class="curriculum-section">
-                <h5>Assignments</h5>
-                @for (a of section.assignments; track a.id) {
-                  <div class="resource-card"><a [href]="a.url | fileUrl" target="_blank"><i class="fa-solid fa-file"></i> {{ a.title }}</a>
-                    @if (a.submission) { <span class="text-success ms-2"><i class="fas fa-check"></i> Submitted</span> }</div>
-                } @empty { <div class="no-data">No assignments available for this curriculum.</div> }
-              </div>
-            </li>
+            </section>
+          } @empty {
+            <p class="bf-muted m-0">This course has no content yet.</p>
           }
-        </ul>
+        </div>
       } @else {
-        <div class="text-center py-5"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading..</span></div></div>
+        <div class="text-center py-5"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>
       }
     </div>
-    <div class="modal-footer bg-light"><button type="button" class="btn btn-secondary" (click)="modal.dismiss()">Close</button></div>
+    <div class="modal-footer"><button type="button" class="btn btn-secondary" (click)="modal.dismiss()">Close</button></div>
   `,
 })
 export class QuickAccessModalComponent implements OnInit {

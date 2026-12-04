@@ -555,3 +555,416 @@ a.bf-card:hover,
 .bf-account-panel {
   max-inline-size: 640px;
 }
+
+// Student dashboard pieces
+.bf-progress-cell {
+  min-inline-size: 140px;
+}
+
+.bf-progress-cell .bf-progress {
+  display: inline-flex;
+  inline-size: 90px;
+  vertical-align: middle;
+  margin-inline-end: var(--bf-space-2);
+}
+
+.bf-slot {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: var(--bf-space-3);
+  align-items: center;
+  padding-block: var(--bf-space-2);
+  border-block-start: 1px solid var(--bf-line);
+}
+
+.bf-panel-title + .bf-slot {
+  border-block-start: 0;
+}
+
+.bf-slot-time {
+  font-family: var(--bf-font-mono);
+  font-size: 14px;
+  color: var(--bf-brand);
+  background: var(--bf-brand-soft);
+  border-radius: var(--bf-radius-sm);
+  text-align: center;
+  padding: 4px 0;
+}
+
+.bf-post-link {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--bf-ink);
+  text-decoration: none;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.bf-post-link strong {
+  font-weight: 600;
+}
+
+.bf-post-link span {
+  font-size: 13px;
+  color: var(--bf-ink-muted);
+}
+
+.bf-post-link:hover strong {
+  color: var(--bf-brand);
+}
+
+// Course player
+.bf-player-head {
+  background: var(--bf-surface-raised);
+  border-block-end: 1px solid var(--bf-line);
+}
+
+.bf-player-head-inner {
+  max-inline-size: calc(var(--bf-content-max) + 2 * var(--bf-gutter));
+  margin-inline: auto;
+  padding: var(--bf-space-5) var(--bf-gutter);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--bf-space-4);
+}
+
+.bf-player-title h1 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 30px;
+}
+
+.bf-player-progress {
+  inline-size: min(100%, 280px);
+}
+
+.bf-player {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: var(--bf-space-5);
+  align-items: start;
+}
+
+.bf-player-nav {
+  position: sticky;
+  inset-block-start: 88px;
+}
+
+@media (max-width: 991.98px) {
+  .bf-player {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bf-player-nav {
+    position: static;
+  }
+}
+
+.bf-player-nav-title {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  margin: 0;
+  padding: var(--bf-space-4) var(--bf-space-4) var(--bf-space-2);
+}
+
+.bf-player-nav-sub {
+  border-block-start: 1px solid var(--bf-line);
+  margin-block-start: var(--bf-space-2);
+}
+
+.bf-part {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  text-align: start;
+  background: transparent;
+  border: 0;
+  border-inline-start: 3px solid transparent;
+  padding: 10px var(--bf-space-4) 10px calc(var(--bf-space-4) - 3px);
+  color: var(--bf-ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.bf-part span {
+  font-size: 13px;
+  color: var(--bf-ink-muted);
+}
+
+.bf-part:hover {
+  background: var(--bf-surface-sunken);
+}
+
+.bf-part.active {
+  background: var(--bf-brand-soft);
+  border-inline-start-color: var(--bf-brand);
+}
+
+.bf-part.active strong {
+  color: var(--bf-brand);
+}
+
+.bf-exam-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--bf-space-3);
+  padding: 10px var(--bf-space-4);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.bf-exam-row:last-child {
+  padding-block-end: var(--bf-space-4);
+}
+
+.bf-video-frame {
+  aspect-ratio: 16 / 9;
+  background: var(--bf-ink);
+  border-radius: var(--bf-radius-md);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  color: var(--bf-surface);
+}
+
+.bf-video-frame video {
+  inline-size: 100%;
+  block-size: 100%;
+  display: block;
+}
+
+.bf-video-empty {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bf-space-2);
+  opacity: 0.85;
+}
+
+.bf-video-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: var(--bf-space-2);
+}
+
+.bf-video-item {
+  inline-size: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--bf-space-3);
+  text-align: start;
+  background: var(--bf-surface-raised);
+  border: 1px solid var(--bf-line);
+  border-radius: var(--bf-radius-sm);
+  padding: var(--bf-space-2) var(--bf-space-3);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--bf-ink);
+  cursor: pointer;
+}
+
+.bf-video-item > span:last-child {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.bf-video-item > span:last-child span {
+  font-size: 13px;
+  color: var(--bf-ink-muted);
+}
+
+.bf-video-item:hover {
+  border-color: var(--bf-line-strong);
+}
+
+.bf-video-item.active {
+  border-color: var(--bf-brand);
+  background: var(--bf-brand-soft);
+}
+
+.bf-video-check {
+  inline-size: 28px;
+  block-size: 28px;
+  flex: none;
+  border-radius: var(--bf-radius-pill);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  background: var(--bf-surface-sunken);
+  color: var(--bf-brand);
+}
+
+.bf-video-check.done {
+  background: var(--bf-success-soft);
+  color: var(--bf-success);
+}
+
+.bf-ref-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bf-space-2);
+  font-size: 14px;
+}
+
+.bf-assignment {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bf-space-3);
+}
+
+.bf-assignment + .bf-assignment {
+  border-block-start: 1px solid var(--bf-line);
+  padding-block-start: var(--bf-space-4);
+}
+
+.bf-submission {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bf-space-2);
+  padding: var(--bf-space-3);
+  border-radius: var(--bf-radius-sm);
+  background: var(--bf-surface-sunken);
+  font-size: 14px;
+}
+
+// Exams and quizzes
+.bf-exam-result {
+  display: grid;
+  justify-items: center;
+  gap: var(--bf-space-1);
+  text-align: center;
+  padding-block-end: var(--bf-space-4);
+  margin-block-end: var(--bf-space-4);
+  border-block-end: 1px solid var(--bf-line);
+}
+
+.bf-question {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bf-space-3);
+}
+
+.bf-question + .bf-question {
+  margin-block-start: var(--bf-space-5);
+}
+
+.bf-question-text {
+  font-size: 18px;
+  line-height: 24px;
+  margin: 0;
+}
+
+.bf-ok {
+  color: var(--bf-success);
+}
+
+.bf-bad {
+  color: var(--bf-danger);
+}
+
+.bf-choices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--bf-space-2);
+}
+
+.bf-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--bf-space-3);
+  padding: 10px var(--bf-space-3);
+  border: 1px solid var(--bf-line);
+  border-radius: var(--bf-radius-sm);
+  background: var(--bf-surface-raised);
+}
+
+.bf-choice-pick {
+  cursor: pointer;
+}
+
+.bf-choice-pick:hover,
+.bf-choice-pick:has(input:checked) {
+  border-color: var(--bf-brand);
+}
+
+.bf-choice-pick:has(input:checked) {
+  background: var(--bf-brand-soft);
+}
+
+.bf-choice.correct {
+  background: var(--bf-success-soft);
+  border-color: var(--bf-success);
+}
+
+.bf-choice.wrong {
+  background: var(--bf-danger-soft);
+  border-color: var(--bf-danger);
+}
+
+// Star rating input: radios listed 5..1, shown 1..5; a star and the ones before it light up.
+.bf-star-input {
+  display: inline-flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: var(--bf-space-1);
+}
+
+.bf-star-input label {
+  font-size: 28px;
+  line-height: 1;
+  color: var(--bf-line-strong);
+  cursor: pointer;
+  padding: 2px;
+  border-radius: var(--bf-radius-sm);
+}
+
+.bf-star-input input:checked ~ label,
+.bf-star-input label:hover,
+.bf-star-input label:hover ~ label {
+  color: var(--bf-amber);
+}
+
+.bf-star-input input:focus-visible + label {
+  outline: 2px solid var(--bf-focus-ring);
+  outline-offset: 2px;
+}
+
+// Quick access
+.bf-qa-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: var(--bf-space-4);
+}
+
+.bf-qa-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bf-space-2);
+}
+
+.bf-qa-head {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--bf-ink-muted);
+  margin: 0;
+}
+
+app-section-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bf-space-6);
+}

@@ -72,13 +72,13 @@ const login = async (email, password) => (await call('POST', '/auth/login', null
   step('quick access modal');
 
   await p.locator('tr', { hasText: 'Player ' + stamp }).locator('a:has-text("Material")').click();
-  await p.waitForSelector('text=Course Materials');
+  await p.waitForSelector('text=Course content');
   await p.click('.part:has-text("Week 1")');
-  await p.waitForSelector('h1.course-title:text("Week 1")');
+  await p.waitForSelector('h2.course-title:text("Week 1")');
   step('course player: section content');
 
   // video -> quiz after 25%
-  await p.selectOption('app-section-content select', { label: 'Lesson video' });
+  await p.click('app-section-content .bf-video-item:has-text("Lesson video")');
   await p.waitForSelector('video');
   await p.evaluate(() => { const v = document.querySelector('video'); v.muted = true; return v.play(); });
   await p.waitForSelector('text=Is Angular a framework?', { timeout: 20000 });
@@ -104,7 +104,7 @@ const login = async (email, password) => (await call('POST', '/auth/login', null
   // assignment: the deadline passed -> marked late; a link first, then replaced by a file
   await p.fill('input[aria-label="Solution link for Homework 1"]', 'https://github.com/me/hw1');
   await p.click('button.submit-btn');
-  await p.waitForSelector('.my-submission .badge:text("Late")');
+  await p.waitForSelector('.my-submission .bf-badge:text("Late")');
   await noSwal();
   await p.click('button:has-text("Replace solution")');
   await p.setInputFiles('input[aria-label="Solution file for Homework 1"]', { name: 'hw1.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 solution') });
@@ -123,7 +123,7 @@ const login = async (email, password) => (await call('POST', '/auth/login', null
   await p.click('.modal button:has-text("Submit")');
   await p.waitForSelector('#exam-result:has-text("Your score: 50%")'); // NestJS was not selected -> question 1 wrong
   await p.click('.modal .btn-close');
-  await p.waitForSelector('.exam-row:has-text("Final exam") .badge:text("Score: 50%")');
+  await p.waitForSelector('.exam-row:has-text("Final exam") .bf-badge:text("Score: 50%")');
   step('course exam taken once -> 50% (only the exact set of correct answers counts)');
 
   // course feedback with rating

@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { firstValueFrom } from 'rxjs';
@@ -13,7 +13,8 @@ import { ExamModalComponent } from '../components/exam-modal.component';
 import { CourseFeedback, CoursePlayer, StudentExamRow } from '../data-access/student.models';
 
 /**
- * Legacy Student/DashBoard/CourseProcess: materials on the left, selected section, course feedback.
+ * Course player (Key Screens "CoursePlayer" artboard): sections and exams on the left, the selected
+ * section, then the course feedback.
  * Second plan: the course progress bar (videos watched to the end) and the course exams
  * ("Start Exam": one attempt, opens on its exam date; the score shows after it's taken).
  */
@@ -21,7 +22,6 @@ import { CourseFeedback, CoursePlayer, StudentExamRow } from '../data-access/stu
   selector: 'app-course-player-page',
   imports: [RouterLink, DatePipe, FileUrlPipe, StarRatingComponent, SectionContentComponent],
   templateUrl: './course-player-page.component.html',
-  styleUrl: './course-player-page.component.scss',
 })
 export class CoursePlayerPageComponent {
   private readonly api = inject(StudentApi);
@@ -40,8 +40,15 @@ export class CoursePlayerPageComponent {
     });
   }
 
+  /** 1-based position of the selected section. */
+  readonly sectionNumber = computed(() => (this.player()?.sections.findIndex((s) => s.id === this.selectedSection()) ?? -1) + 1);
+
   load(): void {
-    this.api.coursePlayer(+this.id()).subscribe((p) => this.player.set(p));
+    this.api.coursePlayer(+this.id()).subscribe((p) => {
+      this.player.set(p);
+      // Open the first section so the page never starts empty.
+      if (this.selectedSection() === null && p.sections.length) this.selectedSection.set(p.sections[0].id);
+    });
   }
 
   loadExams(): void {

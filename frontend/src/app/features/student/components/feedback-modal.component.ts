@@ -14,29 +14,31 @@ import { CourseFeedback } from '../data-access/student.models';
 @Component({
   selector: 'app-feedback-modal',
   imports: [ReactiveFormsModule, FormErrorsComponent],
-  styleUrl: './feedback-modal.component.scss',
   template: `
-    <div class="modal-header bg-dark text-white">
-      <h5 class="modal-title">{{ feedback ? 'Edit Feedback' : 'Feedback' }}</h5>
-      <button type="button" class="btn-close btn-close-white" aria-label="Close" (click)="modal.dismiss()"></button>
+    <div class="modal-header">
+      <h2 class="modal-title">{{ feedback ? 'Edit feedback' : 'Your feedback' }}</h2>
+      <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
     </div>
-    <div class="modal-body px-4 py-3">
-      <form [formGroup]="form" (ngSubmit)="save()" novalidate>
-        <div class="w-100 mb-3 d-flex justify-content-center align-items-center">
-          <div class="star-rating">
+    <div class="modal-body">
+      <form class="bf-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <fieldset>
+          <legend class="form-label">Rating</legend>
+          <div class="bf-star-input">
             @for (star of [5, 4, 3, 2, 1]; track star) {
-              <input type="radio" [id]="'star-' + star" name="rating" [value]="star" formControlName="rating" />
-              <label [for]="'star-' + star" [title]="star + ' stars'">&#9733;</label>
+              <input type="radio" class="visually-hidden" [id]="'star-' + star" name="rating" [value]="star" formControlName="rating" />
+              <label [for]="'star-' + star" [title]="star + (star === 1 ? ' star' : ' stars')">
+                <i class="fa-solid fa-star" aria-hidden="true"></i><span class="visually-hidden">{{ star }} {{ star === 1 ? 'star' : 'stars' }}</span>
+              </label>
             }
           </div>
-        </div>
-        <div class="mb-3">
+        </fieldset>
+        <div>
           <label for="content" class="form-label">Review</label>
-          <textarea id="content" formControlName="content" class="form-control" rows="4" placeholder="Write your feedback..."></textarea>
+          <textarea id="content" formControlName="content" class="form-control" rows="4" placeholder="What did you like, and what could be better?"></textarea>
           <app-form-errors [control]="form.controls.content" />
         </div>
-        @for (message of generalErrors(); track message) { <div class="text-danger mb-2">{{ message }}</div> }
-        <button type="submit" class="w-100 btn btn-dark" [disabled]="saving()">Submit</button>
+        @for (message of generalErrors(); track message) { <div class="alert alert-danger m-0" role="alert">{{ message }}</div> }
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">Submit</button>
       </form>
     </div>
   `,

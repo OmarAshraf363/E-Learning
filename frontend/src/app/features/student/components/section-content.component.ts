@@ -25,7 +25,6 @@ import { FeedbackModalComponent } from './feedback-modal.component';
   selector: 'app-section-content',
   imports: [DatePipe, FileUrlPipe, StarRatingComponent],
   templateUrl: './section-content.component.html',
-  styleUrl: './section-content.component.scss',
 })
 export class SectionContentComponent {
   private readonly api = inject(StudentApi);
@@ -33,6 +32,9 @@ export class SectionContentComponent {
   private readonly notify = inject(NotifyService);
 
   readonly sectionId = input.required<number>();
+  /** Position of the section in the course, for the "Section 2 of 3" caption. */
+  readonly sectionNumber = input(0);
+  readonly sectionCount = input(0);
   /** New course progress (0-100) after a video was watched to the end. */
   readonly progressChanged = output<number>();
 

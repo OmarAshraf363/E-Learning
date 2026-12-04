@@ -1,82 +1,95 @@
 @if (player(); as p) {
-  <div class="new-head container-fluid">
-    <div class="container head">
-      <h1>
-        <a routerLink="/student" class="text-reset"><i class="fa-solid fa-chevron-left"></i></a>
-        {{ p.courseName }} <span class="ms-1 text-warning">Process</span>
-      </h1>
+  <div class="bf-player-head">
+    <div class="bf-player-head-inner">
+      <div class="bf-player-title">
+        <nav aria-label="Breadcrumb" class="bf-page-kicker"><a routerLink="/student/courses">My courses</a></nav>
+        <h1>{{ p.courseName }}</h1>
+      </div>
+      <div class="bf-progress bf-player-progress" id="course-progress">
+        <div class="bf-progress-head"><span>Your progress</span><strong>{{ p.progressPercentage }}%</strong></div>
+        <div class="bf-track" role="progressbar" aria-label="Course progress" [attr.aria-valuenow]="p.progressPercentage" aria-valuemin="0" aria-valuemax="100">
+          <div class="bf-fill" [style.width.%]="p.progressPercentage"></div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <section class="main-container container-fluid">
-    <div class="curriculum">
-      <div class="course-progress mb-3" id="course-progress">
-        <div class="d-flex justify-content-between"><small>Your progress</small><small>{{ p.progressPercentage }}%</small></div>
-        <div class="progress" role="progressbar" aria-label="Course progress" [attr.aria-valuenow]="p.progressPercentage" aria-valuemin="0" aria-valuemax="100">
-          <div class="progress-bar bg-success" [style.width.%]="p.progressPercentage"></div>
-        </div>
-      </div>
-      <h5>Course Materials</h5>
-      @for (section of p.sections; track section.id) {
-        <div class="part" role="button" [class.active]="selectedSection() === section.id" (click)="selectedSection.set(section.id)">{{ section.title }}</div>
-      } @empty {
-        <p class="text-muted">No materials yet.</p>
-      }
+  <div class="bf-page bf-player">
+    <nav class="bf-player-nav" aria-label="Course content">
+      <div class="bf-panel bf-panel-flush">
+        <h2 class="bf-player-nav-title">Course content</h2>
+        @for (section of p.sections; track section.id; let i = $index) {
+          <button type="button" class="part bf-part" [class.active]="selectedSection() === section.id"
+                  [attr.aria-current]="selectedSection() === section.id ? 'true' : null" (click)="selectedSection.set(section.id)">
+            <strong>{{ section.title }}</strong>
+            <span>Section {{ i + 1 }}</span>
+          </button>
+        } @empty {
+          <p class="bf-muted bf-caption px-3 pb-3 m-0">No materials yet.</p>
+        }
 
-      <h5 class="mt-4">Exams</h5>
-      @for (e of exams(); track e.id) {
-        <div class="exam-row border rounded p-2 mb-2">
-          <div class="fw-semibold">{{ e.title }}</div>
-          <small class="text-muted d-block">{{ e.examDate | date: 'dd MMM yyyy, HH:mm' }} · {{ e.questionsCount }} question(s)</small>
-          @if (e.score !== null) {
-            <span class="badge bg-success mt-1">Score: {{ e.score }}%</span>
-          } @else if (!e.isOpen) {
-            <small class="text-warning">Opens on {{ e.examDate | date: 'dd MMM yyyy, HH:mm' }}</small>
-          } @else if (e.questionsCount === 0) {
-            <small class="text-muted">No questions yet.</small>
-          } @else {
-            <button type="button" class="btn btn-sm btn-dark mt-1" (click)="startExam(e)">Start Exam</button>
-          }
-        </div>
-      } @empty {
-        <p class="text-muted small">No exams for this course.</p>
-      }
-    </div>
-
-    <div class="processes">
-      @if (selectedSection(); as sectionId) {
-        <app-section-content [sectionId]="sectionId" (progressChanged)="onProgress($event)" />
-      } @else {
-        <h4>Selected Content Will Appear Here</h4>
-      }
-    </div>
-
-    <div class="feedback">
-      <h5>Course Feedback</h5>
-      @for (f of p.feedbacks; track f.id) {
-        <div class="card feedback-card mb-3 p-2">
-          <div class="d-flex align-items-start">
-            <img [src]="f.userPicture | fileUrl: 'images/default-avatar.svg'" alt="User" class="user-img me-3 rounded-circle" style="width: 40px; height: 40px" />
-            <div class="flex-grow-1">
-              <div class="d-flex justify-content-between align-items-center">
-                <h6 class="mb-1">{{ f.userName }}</h6>
-                <small class="text-muted">{{ f.date | date: 'dd MMM yyyy' }}</small>
-              </div>
-              <div class="rating mb-1"><app-star-rating [rate]="f.rating" /></div>
-              <p class="feedback-text">{{ f.content }}</p>
-              @if (f.isMine) {
-                <div class="d-flex gap-1">
-                  <button type="button" class="btn btn-sm btn-outline-warning" (click)="feedback(f)"><i class="fas fa-edit"></i></button>
-                  <button type="button" class="btn btn-sm btn-outline-danger" (click)="deleteFeedback(f.id)"><i class="fas fa-trash"></i></button>
-                </div>
-              }
+        <h3 class="bf-player-nav-title bf-player-nav-sub">Exams</h3>
+        @for (e of exams(); track e.id) {
+          <div class="exam-row bf-exam-row">
+            <div>
+              <strong class="d-block">{{ e.title }}</strong>
+              <span class="bf-caption bf-muted">{{ e.questionsCount }} {{ e.questionsCount === 1 ? 'question' : 'questions' }}</span>
             </div>
+            @if (e.score !== null) {
+              <span class="bf-badge bf-badge-success">Score: {{ e.score }}%</span>
+            } @else if (!e.isOpen) {
+              <span class="bf-caption bf-amber-ink text-end">Opens on {{ e.examDate | date: 'd MMM y, HH:mm' }}</span>
+            } @else if (e.questionsCount === 0) {
+              <span class="bf-caption bf-muted">No questions yet</span>
+            } @else {
+              <button type="button" class="btn btn-sm btn-primary" (click)="startExam(e)">Start Exam</button>
+            }
           </div>
+        } @empty {
+          <p class="bf-muted bf-caption px-3 pb-3 m-0">No exams for this course.</p>
+        }
+      </div>
+    </nav>
+
+    <div class="bf-stack bf-gap-6 bf-player-main">
+      @if (selectedSection(); as sectionId) {
+        <app-section-content [sectionId]="sectionId" [sectionNumber]="sectionNumber()" [sectionCount]="p.sections.length"
+                             (progressChanged)="onProgress($event)" />
+      } @else {
+        <div class="bf-empty">
+          <span class="bf-empty-icon"><i class="fa-solid fa-play" aria-hidden="true"></i></span>
+          <h3>This course has no content yet</h3>
+          <p>Your instructor has not added any sections.</p>
         </div>
-      } @empty {
-        <div class="alert alert-light border text-muted">No feedback available.</div>
       }
-      <button type="button" class="btn btn-dark" (click)="feedback()">Create New Feedback</button>
+
+      <section class="bf-section mb-0" aria-labelledby="course-fb-title">
+        <div class="bf-section-head">
+          <h2 id="course-fb-title">Course feedback</h2>
+          <button type="button" class="btn btn-sm btn-secondary" (click)="feedback()">Create New Feedback</button>
+        </div>
+        @for (f of p.feedbacks; track f.id) {
+          <article class="bf-panel bf-review">
+            <div class="bf-review-head">
+              <span class="bf-person">
+                <img [src]="f.userPicture | fileUrl: 'images/default-avatar.svg'" alt="" class="bf-avatar bf-avatar-sm" />
+                <strong>{{ f.userName }}</strong>
+              </span>
+              <span class="bf-caption bf-muted">{{ f.date | date: 'd MMM y' }}</span>
+            </div>
+            @if (f.rating) { <app-star-rating [rate]="f.rating" /> }
+            <p class="feedback-text m-0">{{ f.content }}</p>
+            @if (f.isMine) {
+              <div class="bf-actions justify-content-start">
+                <button type="button" class="bf-icon-action" title="Edit" aria-label="Edit your feedback" (click)="feedback(f)"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
+                <button type="button" class="bf-icon-action bf-danger" title="Delete" aria-label="Delete your feedback" (click)="deleteFeedback(f.id)"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
+              </div>
+            }
+          </article>
+        } @empty {
+          <p class="bf-muted m-0">No feedback yet. Tell your classmates what you think of this course.</p>
+        }
+      </section>
     </div>
-  </section>
+  </div>
 }
